@@ -787,7 +787,7 @@ async function start(){
   const request=locationRequest;
   void navigator.permissions.query({name:"geolocation"}).then(async permission=>{
    if(permission.state!=="granted"||locationDialog.open)return;
-   const place=await currentLocality();
+   const place=await currentLocality(navigator.geolocation,false);
    if(page==="home"&&!locationDialog.open&&request===locationRequest&&!query)selectLocation(place,true);
   }).catch(()=>{});
  }
