@@ -25,6 +25,7 @@ const demoSessions=[{name:"Morning",hours:"9:30 AM – 12:30 PM"},{name:"Evening
 const screen=document.getElementById("screen");
 const topbar=document.getElementById("top");
 const nav=document.getElementById("navigation");
+const locationDialog=document.getElementById("location-dialog");
 const esc=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
 const load=(key,fallback)=>{try{return JSON.parse(localStorage.getItem("banr.demo."+key))??fallback}catch{return fallback}};
 const save=(key,value)=>{try{localStorage.setItem("banr.demo."+key,JSON.stringify(value))}catch{}};
@@ -113,7 +114,10 @@ function shell(){
  const back = previous.length?btn(icon("back"),"back","iconbtn"):"<span></span>";
  const bell = '<button class="iconbtn" type="button" data-action="notifications" aria-label="Notifications">'+icon("bell")+'</button>';
  topbar.innerHTML=compact
-  ? '<span class="patient-brand-emblem"><img src="'+brandEmblem+'" alt="BANR" width="720" height="540"></span>'+bell
+  ? '<button class="patient-wordmark" data-action="nav:home" type="button" aria-label="BANR Home"><span class="patient-brand-emblem"><img src="'+brandEmblem+'" alt="" width="720" height="540"></span><span>BANR</span></button>'+
+    '<button class="place raised" data-action="location" type="button" aria-label="Change location: '+esc(locationName)+'">'+icon("pin")+'<span>'+esc(locationName)+'</span>'+icon("down")+'</button>'+
+    '<label class="search raised">'+icon("search")+'<input id="search" type="search" aria-label="Search doctors, clinics and hospitals" value="'+esc(query)+'" placeholder="Search doctors, clinics, hospitals…"></label>'+
+    '<div class="patient-header-actions">'+(signedIn()?btn("Account","nav:account","chip"):btn("Login / Sign Up","login:home","primary"))+bell+'</div>'
   : back+'<div><div class="brand">BANR</div><div class="subtitle">'+esc(content.subtitle)+'</div></div>'+bell;
  topbar.querySelector('[data-action=back]')?.setAttribute("aria-label","Go back");
  const current=["token","appointments","account"].includes(page)?page:"home";
@@ -141,7 +145,7 @@ function results(){
   const distance=distanceKm(discoveryCenter,f);
   const nearby=f.external||f.area.toLowerCase().includes(locationName.toLowerCase())||
    f.address?.toLowerCase().includes(locationName.toLowerCase())||(distance<=10);
-  return (!category||haystack.includes(category.toLowerCase().replaceAll("gynae","gyne")))&&(!value||haystack.includes(value))
+  return (!category||(category==="diagnostics"?/diagnostic|laborator|patholog|radiolog|imaging/.test(haystack):haystack.includes(category.toLowerCase().replaceAll("gynae","gyne"))))&&(!value||haystack.includes(value))
    &&(!live||value||nearby)&&(!radius||distance<=radius)&&(!openOnly||openingStatus(f.structuredHours||f.hours)===true);
  });
  const compareDistance=(a,b)=>distanceKm(discoveryCenter,a)-distanceKm(discoveryCenter,b)||a.name.localeCompare(b.name);
@@ -158,7 +162,7 @@ function results(){
 }
 function directoryFilters(){
  if(!live)return "";
- return '<div class="chips" aria-label="Directory filters">'+btn("Clinics","filter:Clinic","chip")+btn("Hospitals","filter:Hospital","chip")+
+ return '<div class="chips" aria-label="Directory filters">'+btn("All","clear","chip")+btn("Clinics","filter:Clinic","chip")+btn("Hospitals","filter:Hospital","chip")+btn("Diagnostics","filter:diagnostics","chip")+btn("Doctors","specialties","chip")+
  '<button type="button" class="chip" data-action="open-filter" aria-pressed="'+openOnly+'">Open now</button>'+
  '<label class="field">Distance<select id="distance-filter">'+[0,2,5,10].map(k=>'<option value="'+k+'" '+(k===radius?"selected":"")+'>'+(k?"Within "+k+" km":"Any distance")+'</option>').join("")+'</select></label>'+
  '<label class="field">Sort<select id="sort-directory"><option value="distance" '+(sortBy==="distance"?"selected":"")+'>Distance</option><option value="relevance" '+(sortBy==="relevance"?"selected":"")+'>Relevance</option></select></label></div>';
@@ -270,8 +274,7 @@ function joinProvider(){
  return '<a class="panel raised stack provider-join" href="/onboarding/">'+artwork+'<strong>Register Your Facility</strong><span>Enable online appointments, live token tracking and OPD management for your clinic or hospital.</span></a>';
 }
 function home(){
- return '<div class="intro row"><h1 tabindex="-1">Home</h1>'+btn(icon("pin")+esc(locationName)+icon("down"),"location","place raised")+'</div>'+
- '<label class="search raised">'+icon("search")+'<input id="search" type="search" aria-label="Search doctors, clinics and hospitals" value="'+esc(query)+'" placeholder="Search doctors, clinics, hospitals…"></label>'+
+ return '<h1 class="sr-only" tabindex="-1">Home</h1>'+
  homeBanners()+joinProvider()+directoryFilters()+
  '<div class="sectionhead"><h2>Find a doctor by specialty</h2>'+btn("View All","specialties","link")+'</div>'+
  '<div class="specials">'+[["General","general","General"],["Physician","user","Physician"],["Dentist","dentist","Dentist"],["Gynaecology","user","Gyne"]].map(([label,img,value])=>btn(icon(img)+label,"filter:"+value,"tile raised")).join("")+'</div>'+
@@ -462,14 +465,8 @@ function supportPage(){
  '<p id="form-error" role="alert" class="err"></p><button class="primary" type="submit">Send request</button></form>':
  '<div class="panel raised stack"><p>Sign in to send a support request.</p>'+btn(loginLabel,"login:support")+'</div>');
 }
-function locationPage(){
- return pageTitle("Change Location")+
- '<section class="panel raised stack">'+btn("Use Current Location","use-current-location")+
- '<form class="stack" data-form="location"><label class="field">Search Location<input name="area" type="search" minlength="2" maxlength="100" placeholder="Search for a city or locality in India" required></label>'+
- '<button class="primary" type="submit">Search</button></form>'+
- '<p class="small" id="location-status" role="status"></p><div class="stack" id="location-results"></div></section>';
-}
-function selectLocation(place){
+function selectLocation(place, automatic=false){
+ if(locationDialog.open)locationDialog.close();
  locationName=place.name;
  discoveryCenter={latitude:place.latitude,longitude:place.longitude};
  save("location",locationName);
@@ -477,15 +474,16 @@ function selectLocation(place){
  externalFacilities=[];
  if(live)facilities=storedFacilities;
  query="";category="";
- go("home",true);
+ if(automatic)render();else go("home",true);
  refreshDiscovery();
 }
 let locationRequest=0;
+locationDialog.addEventListener("close",()=>{locationRequest++;});
 async function lookupLocation(query){
- const status=screen.querySelector("#location-status");
- const results=screen.querySelector("#location-results");
+ const status=locationDialog.querySelector("#location-status");
+ const results=locationDialog.querySelector("#location-results");
  const request=++locationRequest;
- const isCurrent=()=>page==="location"&&status.isConnected&&request===locationRequest;
+ const isCurrent=()=>locationDialog.open&&request===locationRequest;
  results.replaceChildren();
  status.textContent=query?"Searching locations…":"Detecting your locality…";
  try{
@@ -513,7 +511,6 @@ async function lookupLocation(query){
 function render(){
  shell();
  const pages={home,support:supportPage,facility:detail,schedule,login,details,confirm,token,appointments:appointmentPage,account,walkin,help,privacy,refund,about,experts,expertAnswer,
- location:locationPage,
  notifications:()=>pageTitle("Notifications")+'<p class="panel raised">No new notifications.</p>',
  specialties:()=>pageTitle("Specialties")+'<div class="panel raised stack">'+["General","Physician","Dentist","Gynae","Surgery"].map(s=>btn(s,"filter:"+s,"chip")).join("")+'</div>'};
  screen.innerHTML=pages[page]().replaceAll(/<div class="photo"><img /g,'<div><img class="photo" ');
@@ -539,7 +536,14 @@ document.addEventListener("click",async event=>{
   if(reviewedAnswers[expertAnswerIndex])go("expertAnswer");
   break;
  case "use-current-location":await lookupLocation();break;
- case "location":case "notifications":case "specialties":go(action);break;
+ case "location":
+  locationDialog.querySelector("form").reset();
+  locationDialog.querySelector("#location-status").textContent="";
+  locationDialog.querySelector("#location-results").replaceChildren();
+  locationDialog.showModal();
+  break;
+ case "close-location":locationDialog.close();break;
+ case "notifications":case "specialties":go(action);break;
  case "open-filter":openOnly=!openOnly;render();break;
  case "clear":openOnly=false;radius=0;category="";query="";render();document.getElementById("search").focus();break;
  case "filter":category=value;query="";go("home",true);document.getElementById("results").scrollIntoView({block:"center"});break;
@@ -595,7 +599,7 @@ document.addEventListener("submit",async event=>{
  if(type==="location"){
   const area=data.area.trim();
   if(area.length>=2)await lookupLocation(area);
-  else screen.querySelector("#location-status").textContent="Enter at least two characters.";
+  else locationDialog.querySelector("#location-status").textContent="Enter at least two characters.";
   return;
  }
  if(live){await submitLive(type,data,event.target,event.submitter?.value);return;}
@@ -779,5 +783,13 @@ async function start(){
  }
  render();
  if(live)refreshDiscovery();
+ if(page==="home"&&!load("location-center",null)&&navigator.permissions){
+  const request=locationRequest;
+  void navigator.permissions.query({name:"geolocation"}).then(async permission=>{
+   if(permission.state!=="granted"||locationDialog.open)return;
+   const place=await currentLocality();
+   if(page==="home"&&!locationDialog.open&&request===locationRequest&&!query)selectLocation(place,true);
+  }).catch(()=>{});
+ }
 }
 start();

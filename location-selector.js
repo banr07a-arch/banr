@@ -13,7 +13,7 @@ async function lookup(path, params) {
 }
 
 export async function searchLocations(query) {
-  const matches = await lookup("/api/", { q: query, countrycode: "IN", layer: ["city", "district", "locality"], limit: 12 });
+  const matches = await lookup("/api/", { q: query, countrycode: "IN", ...(/^\d{6}$/.test(query) ? {} : { layer: ["city", "district", "locality"] }), limit: 12 });
   const unique = new Map();
   for (const place of matches) {
     const name = place.name || place.locality || place.district || place.city;
