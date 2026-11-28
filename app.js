@@ -145,7 +145,7 @@ function results(){
   const distance=distanceKm(discoveryCenter,f);
   const nearby=f.external||f.area.toLowerCase().includes(locationName.toLowerCase())||
    f.address?.toLowerCase().includes(locationName.toLowerCase())||(distance<=10);
-  return (!category||(category==="diagnostics"?/diagnostic|laborator|patholog|radiolog|imaging/.test(haystack):haystack.includes(category.toLowerCase().replaceAll("gynae","gyne"))))&&(!value||haystack.includes(value))
+  return (!category||haystack.includes(category.toLowerCase().replaceAll("gynae","gyne")))&&(!value||haystack.includes(value))
    &&(!live||value||nearby)&&(!radius||distance<=radius)&&(!openOnly||openingStatus(f.structuredHours||f.hours)===true);
  });
  const compareDistance=(a,b)=>distanceKm(discoveryCenter,a)-distanceKm(discoveryCenter,b)||a.name.localeCompare(b.name);
@@ -162,7 +162,7 @@ function results(){
 }
 function directoryFilters(){
  if(!live)return "";
- return '<div class="chips" aria-label="Directory filters">'+btn("All","clear","chip")+btn("Clinics","filter:Clinic","chip")+btn("Hospitals","filter:Hospital","chip")+btn("Diagnostics","filter:diagnostics","chip")+btn("Doctors","specialties","chip")+
+ return '<div class="chips" aria-label="Directory filters">'+btn("Clinics","filter:Clinic","chip")+btn("Hospitals","filter:Hospital","chip")+
  '<button type="button" class="chip" data-action="open-filter" aria-pressed="'+openOnly+'">Open now</button>'+
  '<label class="field">Distance<select id="distance-filter">'+[0,2,5,10].map(k=>'<option value="'+k+'" '+(k===radius?"selected":"")+'>'+(k?"Within "+k+" km":"Any distance")+'</option>').join("")+'</select></label>'+
  '<label class="field">Sort<select id="sort-directory"><option value="distance" '+(sortBy==="distance"?"selected":"")+'>Distance</option><option value="relevance" '+(sortBy==="relevance"?"selected":"")+'>Relevance</option></select></label></div>';
