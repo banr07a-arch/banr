@@ -49,7 +49,7 @@ function requestForm() {
     '<div class="segmented" role="group" aria-label="Onboarding mode">'+
     '<button type="button" data-mode="self" aria-pressed="true">Self Registration<br><small>I will register myself</small></button>'+
     '<button type="button" data-mode="assisted" aria-pressed="false">Assisted Onboarding<br><small>BANR team will onboard me</small></button></div>'+
-    '<div data-direct class="stack">'+input("Create password","password","","type=password autocomplete=new-password minlength=12 maxlength=72 required")+'</div>'+
+    '<div data-direct>'+input("Create password","password","","type=password autocomplete=new-password minlength=12 maxlength=72 required")+'</div>'+
     '<details><summary>Provider registration terms</summary><p>Submit accurate information and only documents you are authorised to share. BANR reviews applications before listing or appointment activation. Consultation payments take place at the facility.</p></details>'+
     '<label><input type="checkbox" name="terms" value="phase1-v1" required> I accept the provider registration terms</label>'+
     '<h2>Subscription plans</h2><div data-plans>Loading plans…</div>'+
