@@ -142,7 +142,7 @@ function settings() {
       ? '<form class="panel raised stack" data-form="session"><h2>Edit Selected OPD</h2>' +
         `<input type="hidden" name="session_id" value="${escape(session.id)}">` + scheduleFields(session) +
         '<button class="primary">Save Session</button></form>' : '') +
-    '<section class="panel raised stack"><h2>Facility QR</h2>' + facilityQr() + '</section>';
+    '<section class="panel raised stack"><h2>Facility QR</h2>' + facilityQr() + '</section>' + (doctorId?'<section class="panel raised stack"><h2>Doctor QR</h2>'+facilityQr("doctor")+'</section>':"");
 }
 
 function doctorFields(doctor = {}) {
@@ -156,15 +156,17 @@ function doctorFields(doctor = {}) {
     option("false","Unavailable for online appointments",String(doctor.available_for_booking??true))+'</select></label>';
 }
 
-function facilityQr() {
-  return '<div class="stack" data-facility-qr><canvas aria-label="Facility QR code"></canvas>' +
-    '<a data-patient-link>Open patient link</a><a data-download-qr download="banr-facility-qr.png" hidden>Download QR</a></div>';
+function facilityQr(kind = "facility") {
+  return '<div class="stack" data-qr="'+kind+'"><canvas aria-label="'+kind+' QR code"></canvas>' +
+    '<a data-patient-link>Open patient link</a><a data-download-qr download="banr-'+kind+'-qr.png" hidden>Download QR</a></div>';
 }
 
 function populateFacilityQr(panel) {
   if (!panel) return;
   const link = new URL("/", location.origin);
-  link.searchParams.set("facility", facilityId);
+  const kind=panel.dataset.qr;
+  link.searchParams.set(kind==="tracking"?"facility":"listing", facilityId);
+  if(kind==="doctor")link.searchParams.set("doctor", doctorId);
   panel.querySelector("[data-patient-link]").href = link.href;
   const canvas = panel.querySelector("canvas");
   const download = panel.querySelector("[data-download-qr]");
@@ -192,7 +194,7 @@ function liveOpd() {
     '<option>Intersex</option><option>Prefer not to say</option></select></label>' +
     field("Age", "age", "", 'type="number" min="0" max="120" required') +
     '<button class="primary">Add Walk-in</button>' +
-    '<details style="grid-column:1/-1"><summary>Patient tracking QR</summary>' + facilityQr() + '</details></form>';
+    '<details style="grid-column:1/-1"><summary>Patient tracking QR</summary>' + facilityQr("tracking") + '</details></form>';
 }
 
 let queue = null;
@@ -249,7 +251,7 @@ function render() {
   if (tab === "opd" && screen.querySelector("#provider-queue")) {
     void refreshQueue().catch(failure => { error.textContent = failure.message; });
   }
-  populateFacilityQr(screen.querySelector("[data-facility-qr]"));
+  screen.querySelectorAll("[data-qr]").forEach(populateFacilityQr);
 }
 
 async function queueAction(action, data = {}) {

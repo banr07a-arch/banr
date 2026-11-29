@@ -786,7 +786,17 @@ async function start(){
  const incoming=urlParams.get("listing")||walkInFacility;
  const alias=directoryAliases.find(f=>f.id===incoming);
  const listing=facilities.find(f=>(f.directory_only||alias||urlParams.has("listing"))&&f.id===(alias?.merged_into||incoming));
- if(listing){selected={facility:listing.id};page="facility";}
+ if(listing){
+  selected={facility:listing.id};
+  page="facility";
+  const doctorId=urlParams.get("doctor");
+  const index=doctorId?listing.doctors.findIndex(d=>String(d.id)===doctorId&&d.available_for_booking!==false):-1;
+  if(canBook(listing)&&index>=0){
+   selected={facility:listing.id,doctor:index,date:dayKey()};
+   void openSchedule();
+   return;
+  }
+ }
  else if((live&&/^[a-z0-9-]+$/.test(walkInFacility??""))||facilities.some(f=>f.id===walkInFacility)){
   page="walkin";
   const found=walkins();
