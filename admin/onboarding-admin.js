@@ -4,7 +4,7 @@ import { connection, screen, err, status, escape, input, area, button, option, d
 let client;
 const session=()=>sessionStorage.getItem("banr-admin-session");
 const admin=(p_action,p_data={})=>data(client.rpc("banr_onboarding_admin",{p_token:session(),p_action,p_data}));
-const stages=["Requested","Link Sent","Link Opened","Registered","Email Verified","Profile Completed","Pending Approval","Approved","Rejected"];
+const stages=["Requested","Link Sent","Link Opened","Registered","Email Verified","Profile Completed","Pending Approval","Correction Required","Approved","Rejected"];
 const date=value=>value?new Date(value).toLocaleString():"";
 let query={search:"",status:"",mode:"",offset:0};
 const signOut=document.querySelector("#sign-out");
@@ -102,7 +102,7 @@ function reviewMarkup(id,r) {
   const files=[...(profile.photos??[]),...(profile.documents??[])];
   return panel('<h4>Application details</h4>'+
     (Object.keys(profile).length?Object.entries({Type:profile.type,Address:profile.address,Area:profile.area,License:profile.license,
-      Specialties:profile.specialties,Hours:profile.hours,Payout:profile.payout}).map(([k,v])=>detail(k,v)).join(""):"<p>Profile not yet completed.</p>")+
+      Specialties:profile.specialties,Hours:profile.hours,"Payout (optional)":profile.payout}).map(([k,v])=>detail(k,v)).join(""):"<p>Profile not yet completed.</p>")+
     (profile.latitude&&profile.longitude?detail("Map pin",profile.latitude+", "+profile.longitude):"")+
     (r.plan?detail("Plan",r.plan.name+" · "+r.plan.currency+" "+r.plan.price+" / "+r.plan.cycle):"")+
     (profile.doctors?.length?'<h4>Doctors</h4><ul>'+profile.doctors.map(d=>'<li>'+escape(d.name)+' · '+escape(d.specialty)+'</li>').join("")+'</ul>':"")+
@@ -115,9 +115,9 @@ function reviewMarkup(id,r) {
       escape(m.sentAt?"Sent":m.failedAt?"Failed":"Queued")+' · '+escape(m.attempts)+' attempts'+
       (m.lastError?' · '+escape(m.lastError):"")+'</li>').join("")+'</ul>':"<p>No messages.</p>")+
     (r.history.at(-1)?.status==="Pending Approval"?'<form data-form="decision" data-id="'+escape(id)+'" class="stack">'+
-      area("Reason (required to reject)","reason","","maxlength=3000")+
+      area("Reason (required for corrections or rejection)","reason","","maxlength=3000")+
       '<div class="actions">'+button("Approve",'type="submit" value="approve"')+
-      '<button type="submit" value="reject">Reject</button></div></form>':""));
+      '<button type="submit" value="correction">Request correction</button><button type="submit" value="reject">Reject</button></div></form>':""));
 }
 let busy=false;
 async function run(action) {
@@ -187,7 +187,7 @@ screen.addEventListener("submit",event=>{
     else if(form.dataset.form==="note") await admin("note",{id,note:fields.note});
     else {
       const name=event.submitter?.value;
-      if(!["approve","reject"].includes(name)) return;
+      if(!["approve","reject","correction"].includes(name)) return;
       if(name==="approve"&&!confirm("Approve and publish this provider to the patient app?")) return;
       await admin(name,{id,reason:fields.reason});
       await send(id);

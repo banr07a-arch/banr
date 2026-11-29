@@ -47,13 +47,35 @@ Deno.serve(async req => {
     const raw = await req.text();
     if (raw.length > 20000) return reply({ error: "Request too large." }, 413);
     const { action, ...data } = JSON.parse(raw);
-    if (action === "submit") {
+    if (action === "submit" || action === "register_facility") {
+      const direct = action === "register_facility";
+      const { password, ...request } = data;
+      if (direct && (request.terms !== "phase1-v1" || !["Clinic", "Hospital"].includes(request.type) ||
+          typeof request.address !== "string" || !request.address.trim() || request.address.length > 500 ||
+          typeof password !== "string" || password.length < 12 || new TextEncoder().encode(password).length > 72)) {
+        return reply({ error: "Choose a facility type, enter the address, accept the terms and use a password of at least 12 characters (maximum 72 bytes)." }, 400);
+      }
       const ip = req.headers.get("x-real-ip") || req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
       const hash = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(env("SUPABASE_SERVICE_ROLE_KEY") + ":" + ip)));
       const client = Array.from(hash, b => b.toString(16).padStart(2, "0")).join("");
-      const id = await rpc("banr_onboarding_submit", { p_data: data, p_client: client });
+      const id = await rpc("banr_onboarding_submit", { p_data: direct ? { ...request, mode: "self" } : request, p_client: client });
       if (!id) return reply({ error: "Too many requests. Try again in an hour." }, 429);
       if (id === "00000000-0000-0000-0000-000000000001") return reply({ error: "A pending request already exists for this phone or email." }, 409);
+      if (direct) {
+        const token = await rpc("banr_onboarding_direct_invite", { p_id: id, p_terms: request.terms });
+        const invitation = token && await rpc("banr_onboarding_open", { p_token: token });
+        if (!invitation) throw new Error("Registration could not be started.");
+        const generated = await db.auth.admin.generateLink({ type: "signup", email: invitation.email, password, options: { redirectTo: path("/onboarding/") } });
+        if (generated.error) {
+          await deliver(id);
+          return reply({ error: "The request was saved. If you already have an account, sign in. Otherwise, use the registration link when it arrives." }, 400);
+        }
+        const registered = await rpc("banr_onboarding_verification", { p_token: token, p_link: generated.data.properties.action_link });
+        if (!registered) throw new Error("Could not queue verification. Contact BANR support.");
+        await rpc("banr_onboarding_direct_done", { p_id: id });
+        await deliver(id);
+        return reply({ id, sent: await rpc("banr_onboarding_delivery", { p_request: id, p_template: "verification" }) });
+      }
       await deliver(id);
       return reply({ id, sent: data.mode === "self" && await rpc("banr_onboarding_delivery", { p_request: id, p_template: "registration" }) });
     }

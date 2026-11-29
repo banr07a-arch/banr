@@ -40,8 +40,8 @@ function requestForm() {
     '<label class="field">Existing directory listing<select name="claim_id"><option value="">New facility</option></select></label>'+
     input("Facility name","facility","","required minlength=2 maxlength=120 placeholder='Rohan Clinic'")+
     '<label class="field">Facility type<select name="type" required><option value="">Select type</option><option>Clinic</option><option>Hospital</option></select></label>'+
-    area("Facility address","address","","required maxlength=500")+input("Locality","area","","required maxlength=120")+
-    input("Number of doctors","doctor_count","","type=number min=1 max=100 required")+
+    area("Facility address","address","","required maxlength=500")+input("Locality (optional)","area","","maxlength=120")+
+
     '<p>Verification documents, map pin and OPD settings are completed during registration.</p>'+
     input("Owner or authorised representative","contact","","required minlength=2 maxlength=100")+
     input("Contact number","phone","","required type=tel autocomplete=tel maxlength=24 placeholder='+91 9876543210'")+
@@ -49,8 +49,11 @@ function requestForm() {
     '<div class="segmented" role="group" aria-label="Onboarding mode">'+
     '<button type="button" data-mode="self" aria-pressed="true">Self Registration<br><small>I will register myself</small></button>'+
     '<button type="button" data-mode="assisted" aria-pressed="false">Assisted Onboarding<br><small>BANR team will onboard me</small></button></div>'+
+    '<div data-direct class="stack">'+input("Create password","password","","type=password autocomplete=new-password minlength=12 maxlength=72 required")+'</div>'+
+    '<details><summary>Provider registration terms</summary><p>Submit accurate information and only documents you are authorised to share. BANR reviews applications before listing or appointment activation. Consultation payments take place at the facility.</p></details>'+
+    '<label><input type="checkbox" name="terms" value="phase1-v1" required> I accept the provider registration terms</label>'+
     '<h2>Subscription plans</h2><div data-plans>Loading plans…</div>'+
-    button("Send Request",'type="submit"')+'</form>'+
+    button("Create Facility Account",'type="submit"')+'</form>'+
     panel('<a href="?resume=1">Resume a provider registration</a>');
 }
 function showPlans() {
@@ -75,8 +78,21 @@ const doctorRow=doctor=>'<fieldset data-doctor><legend>Doctor</legend>'+
 const fileRows=(key,paths)=>paths.map(path=>'<li>'+escape(path.split("/").slice(2).join("/"))+
   ' <button type="button" data-action="remove-file" data-kind="'+key+'" data-path="'+escape(path)+'">Remove</button></li>').join("");
 
+function profileProgress(p) {
+  const steps = [
+    ["Basic Registration", true],
+    ["Contact Verification", record.phoneVerified],
+    ["Facility Profile & Location", ["address","area","latitude","longitude","specialties","hours"].every(key=>String(p[key]??"").trim()) && Boolean(p.photos?.length)],
+    ["Doctor & OPD Setup", Boolean(p.doctors?.length) && p.doctors.every(doctor=>doctor.name && doctor.specialty && String(doctor.fee??"").trim() && Number(doctor.minutes)>0)],
+    ["Document Verification", false]
+  ];
+  const percent=steps.filter(([,done])=>done).length*20;
+  return '<h3>Complete your facility profile</h3><label>'+percent+'% complete <progress aria-label="Facility profile completion" value="'+percent+'" max="100"></progress></label>'+
+    '<ol>'+steps.map(([label,done])=>'<li>'+label+' · '+(done?"Completed":"Pending")+'</li>').join("")+'</ol>';
+}
+
 function renderProfile() {
-  if (!["Email Verified","Profile Completed"].includes(record.status)) {
+  if (!["Email Verified","Profile Completed","Correction Required"].includes(record.status)) {
     screen.innerHTML=panel('<h2>'+escape(record.facility)+'</h2><p>'+escape(record.status)+'</p>'+
       (record.reason?'<p>'+escape(record.reason)+'</p>':"")+(record.status==="Approved"?'<p>Verification approved. Set up your OPD sessions in Provider Portal. BANR activates appointment service after setup.</p><a href="../provider/">Open Provider Portal</a>':"")+
       '<button type="button" data-action="logout">Sign Out</button>');
@@ -89,7 +105,7 @@ function renderProfile() {
       '<p>Verify '+escape(record.phone)+' to submit the profile.</p>'+
       button("Send SMS code",'type="button" data-action="otp"')+
       '<form class="stack" data-form="otp" hidden>'+input("SMS code","otp","","required inputmode=numeric autocomplete=one-time-code maxlength=8")+button("Verify Phone",'type="submit"')+'</form>')+
-    '<button type="button" data-action="logout">Sign Out</button>')+
+    (record.reason?'<p role="status">Requested correction: '+escape(record.reason)+'</p>':"")+'<div data-profile-progress>'+profileProgress(p)+'</div><button type="button" data-action="logout">Sign Out</button>')+
     '<form class="panel raised stack" data-form="profile"><h2>Facility profile</h2><p>Your progress saves as you edit.</p>'+
     '<label class="field">Facility type<select name="type">'+option("","Choose type",p.type)+option("Clinic","Clinic",p.type)+option("Hospital","Hospital",p.type)+'</select></label>'+
     area("Full address","address",p.address,"maxlength=500")+input("Area or city","area",p.area,"maxlength=120")+
@@ -97,10 +113,10 @@ function renderProfile() {
     input("Map pin longitude","longitude",p.longitude,"type=number step=any min=-180 max=180")+'</div>'+
     '<div class="actions"><button type="button" data-action="locate">Use current location</button><button type="button" data-action="map">Preview map pin</button></div><div data-map></div>'+
     input("Registration or license number","license",p.license,"maxlength=120")+
-    area("Specialties","specialties",p.specialties,"maxlength=500")+input("Clinic hours","hours",p.hours,"maxlength=120")+
+    area("Specialties","specialties",p.specialties,"maxlength=500")+input("Facility hours","hours",p.hours,"maxlength=120")+
     '<h3>Doctors</h3><div class="stack" data-doctors>'+(p.doctors??[]).map(doctorRow).join("")+'</div>'+
     '<button type="button" data-action="add-doctor">Add doctor</button>'+
-    input("Payout account reference or UPI ID","payout",p.payout,"maxlength=150")+
+    input("Payout reference (optional)","payout",p.payout,"maxlength=150")+
     ['photos','documents'].map(kind=>{
       const label=kind==="photos"?"Facility photos":"License documents";
       return '<label class="field">'+label+'<input type="file" data-upload="'+kind+'" multiple accept="'+
@@ -132,6 +148,8 @@ function save() {
   saving=saving.catch(()=>{}).then(async()=>{
     status.textContent="Saving…";
     await profile("save",payload);
+    const progress=screen.querySelector("[data-profile-progress]");
+    if(progress)progress.innerHTML=profileProgress(payload.profile);
     status.textContent="Draft saved.";
   });
   return saving;
@@ -179,11 +197,14 @@ screen.addEventListener("submit", event=>{
       if (!/^\d{10}$|^\+[1-9]\d{10,14}$/.test(number)) throw new Error("Enter a 10-digit mobile number or include the country code.");
       status.textContent="Sending your request…";
       let result;
-      try { result=await edge(client,{action:"submit", ...fields, mode, external_id:fields.claim_id?"":externalClaim}); }
+      try {
+        const {password,...facility}=fields;
+        result=await edge(client,{...facility,action:mode==="self"?"register_facility":"submit",...(mode==="self"?{password}:{}),mode,external_id:fields.claim_id?"":externalClaim});
+      }
       finally { status.textContent=""; }
       screen.innerHTML=panel('<h2>Request received</h2><p>'+
         (mode==="assisted"?"Our team will contact you shortly.":result.sent?
-         "Link sent to your phone and email.":"Your request is saved. Link delivery is pending. Check your phone and email later.")+'</p><a href="../">Back to Home</a>');
+         "Check your email to verify your account, then sign in.":"Your account was created. Verification email delivery is pending.")+'</p><a href="?resume=1">Sign in to continue</a><a href="../">Back to Home</a>');
     } else if (form.dataset.form==="account") {
       if (event.submitter?.value==="register") {
         const result=await edge(client,{action:"register",token:token(),password:fields.password});
@@ -236,6 +257,10 @@ screen.addEventListener("click",event=>{
   if (!target) return;
   if (target.dataset.mode) {
     mode=target.dataset.mode;
+    const form=target.form;
+    form.querySelector("[data-direct]").hidden=mode!=="self";
+    form.elements.password.disabled=mode!=="self";
+    form.querySelector("[type=submit]").textContent=mode==="self"?"Create Facility Account":"Send Assisted Request";
     for(const tab of screen.querySelectorAll("[data-mode]")) tab.setAttribute("aria-pressed",String(tab===target));
     return;
   }
@@ -256,6 +281,7 @@ screen.addEventListener("click",event=>{
         await data(client.auth.signOut({scope:"local"}));
         user=null; record=null; signIn(); break;
       case "add-doctor":
+        if(currentProfile().profile.type==="Clinic"&&screen.querySelector("[data-doctor]")) throw new Error("Clinic facilities register one doctor. Choose Hospital for a multi-doctor facility.");
         screen.querySelector("[data-doctors]").insertAdjacentHTML("beforeend",doctorRow()); scheduleSave(); break;
       case "remove-doctor":
         target.closest("[data-doctor]").remove(); scheduleSave(); break;

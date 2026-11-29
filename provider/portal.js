@@ -80,7 +80,7 @@ async function loadAccount() {
   staffNotice.hidden = !content.notice;
   facilities = await read(client.rpc("banr_provider_facilities"));
   if (!facilities.length) {
-    screen.innerHTML = '<h1 class="pagehead">Facility access required</h1><p class="panel raised">This account has no assigned facility.</p>' +
+    screen.innerHTML = '<h1 class="pagehead">Facility setup</h1><section class="panel raised stack"><p>Complete your application or check its verification status.</p><a class="primary" href="../onboarding/?resume=1">Open facility application</a></section>' +
       button("Sign Out", "signout");
     return;
   }
@@ -238,7 +238,9 @@ async function refreshQueue() {
 function render() {
   queueRevision++;
   queue = null;
-  screen.innerHTML = '<div class="chips">' + button("Facility Settings", "settings") + button("Live OPD", "opd") +
+  const facility=facilities.find(item=>item.id===facilityId);
+  const hospital=facility?.type==="Hospital";
+  screen.innerHTML = '<h1 class="pagehead">'+(hospital?"Hospital Dashboard":"Clinic Dashboard")+'</h1><p class="small">'+escape(facility?.name)+'</p><div class="chips">' + button(hospital?"Doctors & OPD Settings":"Clinic & OPD Settings", "settings") + button(hospital?"Doctor-wise Live OPD":"Live OPD", "opd") +
     button("Sign Out", "signout") + '</div><section class="panel raised stack">' +
     `<label class="field">Facility<select id="provider-facility">${facilities.map(item => option(item.id,item.name,facilityId)).join("")}</select></label>
     ${singleDoctor() ? `<p class="doctor-name">${escape(doctors[0]?.name ?? "")}</p>` : `<label class="field">Doctor<select id="provider-doctor">${doctors.map(item => option(item.id,item.name,doctorId)).join("")}</select></label>`}
