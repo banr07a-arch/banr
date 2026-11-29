@@ -177,23 +177,69 @@
 #screen [aria-label="Directory filters"]{flex-wrap:wrap}
 #screen [aria-label="Directory filters"] .field{min-width:115px;margin:0}
 
-/* Patient palette and compact discovery controls */
-.app:has(> #screen) {
- --green:#214bc0;
- --muted:#485975;
- --patient-ink:#14223c;
- --raised:inset 0 2px 3px #fff, inset 0 -3px 5px #5d7fba24, 0 4px 6px #314b7840, 0 10px 18px #314b7830;
- background:radial-gradient(ellipse at 45% 10%,#f4f7fc,#dce6f5 78%);
+/* Shared BANR palette and raised controls */
+:root {
+  --banr-ink:#14223c;
+  --banr-muted:#485975;
+  --banr-accent:#214bc0;
+  --banr-focus:#4169ec;
+  --banr-canvas:#d0daeb;
+  --banr-border:#a5b9db;
+  --banr-field:#f1f5fd;
+  --banr-tint:#e4edff;
+  --banr-background:radial-gradient(ellipse at 45% 10%,#f4f7fc,#dce6f5 78%);
+  --banr-surface:linear-gradient(145deg,#f7faff,#dfe8f6);
+  --banr-action:linear-gradient(145deg,#4169ec,#214bc0);
+  --banr-nav:linear-gradient(130deg,#375bc7,#233879);
+  --banr-selected:linear-gradient(145deg,#eaf2ff,#adc6ff);
+  --banr-raised:inset 0 2px 3px #fff,inset 0 -3px 5px #5d7fba24,0 4px 6px #314b7840,0 10px 18px #314b7830;
+  --banr-action-shadow:inset 0 2px 2px #dbe5ff7a,inset 0 -3px 5px #182c8059,0 4px 6px #314b7840,0 8px 15px #314b784a;
 }
-body:has(#screen){background:#d0daeb}
-.app:has(> #screen) :is(.raised,.search,.chip,.iconbtn){background:linear-gradient(145deg,#f7faff,#dfe8f6)}
-.app:has(> #screen) :is(.primary,.chip[aria-pressed=true]){background:linear-gradient(145deg,#4169ec,#214bc0)}
+body {
+  --green:var(--banr-accent);
+  --muted:var(--banr-muted);
+  --raised:var(--banr-raised);
+  color:var(--banr-ink);
+  background:var(--banr-canvas);
+}
+.app,.app:has(> #screen),body:has(> .onboarding) {background:var(--banr-background)}
+.app:has(> #screen) {
+  --patient-ink:var(--banr-ink);
+  --muted:var(--banr-muted);
+  --raised:var(--banr-raised);
+}
+:is(.raised,.search,.chip,.iconbtn){background:var(--banr-surface)}
+:is(.primary,.chip[aria-pressed=true],.app:has(> #screen) .primary,.app:has(> #screen) .chip[aria-pressed=true]){
+  background:var(--banr-action);
+  box-shadow:var(--banr-action-shadow);
+}
 .app:has(> #screen) .hero{background:linear-gradient(135deg,#503fe0,#2c268e)}
 .app:has(> #screen) .hero strong{color:#d9ddff}
-.app:has(> #screen) .nav{background:linear-gradient(130deg,#375bc7,#233879)}
-.app:has(> #screen) .nav button[aria-current=page]{background:linear-gradient(145deg,#eaf2ff,#adc6ff)}
-.app:has(> #screen) :is(.tag,.stat,.notice){background:#e4edff}
-.app:has(> #screen) :is(input,select,textarea):focus-visible{outline-color:#4169ec}
+.app:has(> #screen) .nav{background:var(--banr-nav)}
+.app:has(> #screen) .nav button[aria-current=page]{background:var(--banr-selected)}
+:is(.tag,.stat,.notice){background:var(--banr-tint)}
+:is(button,a,input,select,textarea):focus-visible{outline-color:var(--banr-focus)}
+.field :is(input:not([type="checkbox"]),select,textarea) {
+  color:var(--banr-ink);
+  background:var(--banr-field);
+  border-color:var(--banr-border);
+}
+:is(.admin-shell,.onboarding,.provider-page) button:not([class]){
+  min-height:40px;
+  padding:8px 12px;
+  border-radius:12px;
+  background:var(--banr-surface);
+  box-shadow:var(--banr-raised);
+}
+@media(prefers-reduced-motion:no-preference){
+  :is(.admin-shell,.onboarding,.provider-page) button:not([class]){transition:transform 150ms ease,filter 150ms ease}
+  @media(hover:hover){
+    :is(.admin-shell,.onboarding,.provider-page) button:not([class]):hover:not(:disabled){transform:translateY(-2px);filter:brightness(1.035)}
+  }
+  :is(.admin-shell,.onboarding,.provider-page) button:not([class]):active:not(:disabled){transform:translateY(2px);filter:brightness(.96)}
+}
+
+/* Patient header and location picker */
 .app:has(> #screen) .compact-home-header{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;padding-block:12px;text-align:left}
 .compact-home-header .patient-wordmark{display:flex;align-items:center;gap:4px;background:transparent;font-size:17px;font-weight:900;padding:0}
 .compact-home-header .place{min-width:0;padding-inline:8px;justify-self:start;max-width:100%}
@@ -210,7 +256,7 @@ body:has(#screen){background:#d0daeb}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 @media(max-width:380px){.compact-home-header .patient-wordmark .patient-brand-emblem{width:23px}.compact-home-header .place .icon{width:13px}.patient-header-actions .primary{padding-inline:7px}}
 
-.app:has(> #screen) :is(.field input,.field select,.field textarea){background:#f1f5fd;border-color:#a5b9db}
+.app:has(> #screen) :is(.field input,.field select,.field textarea){background:var(--banr-field);border-color:var(--banr-border)}
 .app:has(> #screen) .patient-header-actions .primary{color:#fff}
 
 #results .facility-grid {
