@@ -66,3 +66,45 @@
 .banner-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px}.banner-actions [data-clear-banner]{min-height:44px;padding:8px 12px;border:1px solid var(--banr-border);border-radius:10px;background:var(--banr-field)}.banner-actions [data-clear-banner]:disabled{opacity:.55}
 
 [data-group=hero]:has(.items > fieldset) > [data-add]{display:none}.admin-workspace [data-group=hero] .admin-banner-preview{width:min(100%,360px)}
+
+.admin-bar {
+  display: none;
+  align-items: center;
+  gap: 12px;
+  padding: 11px clamp(16px, 3vw, 42px);
+  background: var(--banr-surface);
+  box-shadow: var(--banr-raised);
+  z-index: 1;
+}
+.admin-shell[data-ready] .admin-bar { display: flex; }
+.admin-bar-brand { font-size: 1.45rem; font-weight: 900; letter-spacing: -.04em; text-decoration: none; }
+.admin-bar-label { color: var(--banr-muted); font-weight: 700; }
+.admin-bar #sign-out { margin-inline-start: auto; }
+.admin-bar [hidden] { display: none; }
+.admin-summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); gap: 14px; }
+.admin-metric { display: grid; align-content: center; min-height: 92px; gap: 6px; text-decoration: none; }
+.admin-metric span { color: var(--banr-muted); font-size: .9rem; }
+.admin-metric strong { color: var(--banr-ink); font-size: 1.35rem; }
+.admin-tool-list { display: grid; }
+.admin-tool-list a {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) auto;
+  gap: 10px;
+  min-height: 56px;
+  padding: 10px 0;
+  border-block-start: 1px solid var(--banr-border);
+  text-decoration: none;
+}
+.admin-tool-list a span:first-of-type { color: var(--banr-muted); }
+.admin-tool-list a:hover strong { text-decoration: underline; }
+@media (min-width: 900px) {
+  .admin-bar { grid-column: 1/-1; }
+  .admin-shell[data-ready] { grid-template-rows: auto 1fr; }
+  .admin-nav { top: 0; height: auto; min-height: calc(100dvh - 70px); max-height: 100dvh; align-self: start; }
+}
+@media (max-width: 480px) {
+  .admin-tool-list a { grid-template-columns: minmax(0, 1fr) auto; }
+  .admin-tool-list a span:first-of-type { grid-column: 1; grid-row: 2; }
+  .admin-tool-list a span:last-child { grid-column: 2; grid-row: 1/span 2; }
+}

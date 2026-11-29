@@ -121,7 +121,7 @@ async function dashboard() {
   const content = await Promise.all(Object.keys(defaults).map(async key =>
     contentWithDefaults(defaults[key], await admin("content", { key }))));
   const [patient, provider] = content;
-  screen.innerHTML = '<form class="panel raised stack" data-form="patient"><h2>Patient App</h2>' +
+  screen.innerHTML = overview(settings) + '<form class="panel raised stack" data-form="patient"><h2>Patient App</h2>' +
     '<div class="admin-grid">' + input("Header subtitle", "subtitle", patient.subtitle) +
     input("Support email", "supportEmail", patient.supportEmail, "email") + '</div>' +
     '<div class="admin-grid">' + Object.keys(groups).map(key => group(key, patient[key])).join("") + '</div>' +
@@ -141,10 +141,28 @@ async function dashboard() {
   signOut.hidden = false;
   syncSection();
 }
+function overview(settings) {
+  const metrics = [
+    ["Facilities available for assignment", settings.facilities.length, "onboarding.html#directory"],
+    ["Staff assignments", settings.staff.length, "./#staff"],
+    ["Provider requests", "Open requests", "onboarding.html#requests"],
+  ];
+  const tools = [
+    ["Patient App", "Manage home banners, provider callout and help content.", "./#patient"],
+    ["Provider Portal", "Update the portal subtitle and signed-in staff notice.", "./#provider"],
+    ["Provider Onboarding", "Review applications and manage subscription plans.", "onboarding.html#requests"],
+  ];
+  return '<div data-admin-overview class="stack"><div class="admin-summary-grid" aria-label="Dashboard summary">' +
+    metrics.map(([label, value, href]) => '<a class="panel raised admin-metric" href="'+href+'"><span>'+label+'</span><strong>'+value+'</strong></a>').join("") +
+    '</div><section class="panel raised stack"><h2>Manage BANR</h2><div class="admin-tool-list">' +
+    tools.map(([label, description, href]) => '<a href="'+href+'"><strong>'+label+'</strong><span>'+description+'</span><span aria-hidden="true">›</span></a>').join("") +
+    '</div></section></div>';
+}
 function syncSection() {
   if (!screen.querySelector('[data-form="patient"]')) return;
-  const selected = currentSection(["patient", "provider", "staff"], "patient");
+  const selected = currentSection(["dashboard", "patient", "provider", "staff"], "dashboard");
   showAdminSection(selected);
+  screen.querySelector("[data-admin-overview]").hidden = selected !== "dashboard";
   for (const form of screen.querySelectorAll("form[data-form]")) form.hidden = form.dataset.form !== selected;
 }
 window.addEventListener("hashchange", () => {

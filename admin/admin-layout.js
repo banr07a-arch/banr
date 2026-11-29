@@ -1,4 +1,5 @@
 const pages = [
+  ["dashboard", "./", "Dashboard"],
   ["patient", "./#patient", "Patient App"],
   ["provider", "./#provider", "Provider Portal"],
   ["staff", "./#staff", "Clinic Staff Access"],
@@ -21,8 +22,7 @@ export function currentSection(allowed, fallback) {
 export function showAdminSection(section) {
   layout.dataset.ready = "";
   heading.textContent = pages.find(page => page[0] === section)[2];
-  sidebar.innerHTML = '<a class="admin-nav-brand" href="./">BANR Super Admin</a>' +
-    '<nav aria-label="Super Admin features">' + pages.map(([key, href, name]) =>
+  sidebar.innerHTML = '<nav aria-label="Super Admin features">' + pages.map(([key, href, name]) =>
       '<a href="' + href + '"' + (key === section ? ' aria-current="page"' : '') + '>' + name + '</a>'
     ).join("") + '</nav>';
 }
