@@ -145,7 +145,10 @@ function results(){
   const distance=distanceKm(discoveryCenter,f);
   const nearby=f.external||f.area.toLowerCase().includes(locationName.toLowerCase())||
    f.address?.toLowerCase().includes(locationName.toLowerCase())||(distance<=10);
-  return (!category||haystack.includes(category.toLowerCase().replaceAll("gynae","gyne")))&&(!value||haystack.includes(value))
+  const categoryMatches=["Clinic","Hospital"].includes(category)
+   ? f.type===category
+   : !category||haystack.includes(category.toLowerCase().replaceAll("gynae","gyne"));
+  return categoryMatches&&(!value||haystack.includes(value))
    &&(!live||value||nearby)&&(!radius||distance<=radius)&&(!openOnly||openingStatus(f.structuredHours||f.hours)===true);
  });
  const compareDistance=(a,b)=>distanceKm(discoveryCenter,a)-distanceKm(discoveryCenter,b)||a.name.localeCompare(b.name);
@@ -154,11 +157,19 @@ function results(){
  const note=(catalogError?'<p role="alert">'+esc(catalogError)+' '+btn("Retry","retry-catalog","link")+'</p>':'')+
   (directoryStatus?'<p class="small" role="status">'+esc(directoryStatus)+'</p>':'')+
   (externalFacilities.length?'<p class="small"><a href="'+attribution+'" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a></p>':'');
- if(value||category||openOnly||radius) return '<div class="sectionhead"><h2>'+(esc(category)||"Search results")+'</h2>'+btn("Clear","clear","link")+'</div>'+
-  (matches.length?matches.map(card).join(""):'<p class="panel raised">No clinics or hospitals match your search.</p>')+note;
- return [["Clinic","Nearby clinics"],["Hospital","Nearby hospitals"]].map(([type,title])=>
- '<div class="sectionhead"><h2>'+title+'</h2>'+btn("View More","filter:"+type,"link")+'</div>'+
- (matches.filter(f=>f.type===type).slice(0,6).map(card).join("")||'<p class="small">No listings found in this area.</p>')).join("")+note;
+ const filtered=Boolean(value||category||openOnly||radius);
+ const types=[["Clinic","Clinics"],["Hospital","Hospitals"]];
+ const sections=types.map(([type,label])=>{
+  const entries=matches.filter(f=>f.type===type);
+  if(filtered&&!entries.length)return "";
+  const cards=(filtered?entries:entries.slice(0,6)).map(card).join("");
+  const title=filtered?label:"Nearby "+label.toLowerCase();
+  return '<section aria-label="'+title+'"><div class="sectionhead"><h2>'+title+'</h2>'+
+   (!filtered&&entries.length?btn("View More","filter:"+type,"link"):"")+'</div>'+
+   (cards?'<div class="facility-grid">'+cards+'</div>':'<p class="small">No listings found in this area.</p>')+'</section>';
+ }).join("");
+ return (filtered?'<div class="sectionhead"><h2>Results</h2>'+btn("Clear","clear","link")+'</div>':"")+
+  (sections||'<p class="panel raised">No clinics or hospitals match your search.</p>')+note;
 }
 function directoryFilters(){
  if(!live)return "";

@@ -212,3 +212,26 @@ body:has(#screen){background:#d0daeb}
 
 .app:has(> #screen) :is(.field input,.field select,.field textarea){background:#f1f5fd;border-color:#a5b9db}
 .app:has(> #screen) .patient-header-actions .primary{color:#fff}
+
+#results .facility-grid {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+  margin-bottom:14px;
+}
+#results .facility-grid > .facility {
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  justify-content:center;
+  aspect-ratio:1;
+  min-width:0;
+  margin:0;
+  padding:12px 27px 12px 12px;
+}
+#results .facility-grid > .facility:has(figure){justify-content:flex-start}
+#results .facility-grid .facility h3{font-size:clamp(14px,3.5vw,20px);overflow-wrap:anywhere}
+#results .facility-grid .facility p{font-size:12px;overflow-wrap:anywhere}
+#results .facility-grid .facility img{height:clamp(42px,12vw,90px)}
+#results .facility-grid .facility .chev{position:absolute;right:7px;bottom:10px}
