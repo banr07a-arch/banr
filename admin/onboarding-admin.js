@@ -32,7 +32,9 @@ function planCard(plan={details:{},active:true}) {
     escape(p.name||"Add subscription plan")+'</h3><div class="split">'+input("Name","name",p.name,"required")+
     input("Price","price",p.price,"required type=number step=any")+
     input("Currency","currency",p.currency??"INR","required")+input("Billing cycle","cycle",p.cycle??"monthly","required")+'</div>'+
+    '<label class="field">Billing unit<select name="billing_unit">'+option("","Per plan",p.billing_unit||"")+option("provider_id","Per Provider ID",p.billing_unit)+'</select></label>'+
     area("Features, one per line","features",p.features?.join("\n"))+
+    area("Subscription terms, one per line","terms",p.terms?.join("\n"),"maxlength=6000")+
     area("Limits, one per line (name=value)","limits",Object.entries(p.limits??{}).map(([k,v])=>k+"="+v).join("\n"))+
     '<label class="field">Visibility<select name="active">'+option("true","Active",String(plan.active))+option("false","Inactive",String(plan.active))+'</select></label>'+
     '<div class="actions">'+button(plan.id?"Save Plan":"Add Plan",'type="submit"')+
@@ -181,7 +183,8 @@ screen.addEventListener("submit",event=>{
       }));
       await admin("plan_save",{id,active:fields.active==="true",details:{
         name:fields.name.trim(),price:Number(fields.price),currency:fields.currency.trim(),cycle:fields.cycle.trim(),
-        features:fields.features.split("\n").map(x=>x.trim()).filter(Boolean),limits
+        features:fields.features.split("\n").map(x=>x.trim()).filter(Boolean),
+        billing_unit:fields.billing_unit,terms:fields.terms.split("\n").map(x=>x.trim()).filter(Boolean),limits
       }});
     } else if(form.dataset.form==="template") await admin("template_save",{key:id,...fields});
     else if(form.dataset.form==="note") await admin("note",{id,note:fields.note});

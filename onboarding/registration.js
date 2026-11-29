@@ -125,7 +125,7 @@ function renderProfile() {
     }).join("")+
     '<h3>Subscription plan</h3>'+planCards(choices)+
     '<label class="field">Choose a plan<select name="plan_id"><option value="">Select a plan</option>'+
-    choices.map(plan=>option(plan.id,plan.name,record.plan?.id)).join("")+'</select></label>'+
+    choices.map(plan=>option(plan.id,plan.name,record.plan?.id??(choices.length===1?choices[0].id:undefined))).join("")+'</select></label>'+
     button("Submit for Approval",'type="submit"')+'</form>';
 }
 

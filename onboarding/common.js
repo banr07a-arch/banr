@@ -27,8 +27,16 @@ export async function edge(client,body) {
 }
 export function planCards(plans) {
   if (!plans.length) return "<p>No subscription plans are currently available.</p>";
-  return '<div class="plans">'+plans.map(p=>`<article><h3>${escape(p.name)}</h3>
-    <p>${escape(p.currency)} ${escape(p.price)} / ${escape(p.cycle)}</p>
-    <ul>${p.features.map(f=>`<li>${escape(f)}</li>`).join("")}</ul>
-    <p>${Object.entries(p.limits).map(([k,v])=>escape(k)+": "+escape(v)).join(" · ")}</p></article>`).join("")+"</div>";
+  return '<div class="plans">'+plans.map(p=>{
+    const limits=Object.entries(p.limits??{}).map(([key,value])=>escape(key)+": "+escape(value)).join(" · ");
+    const price=p.billing_unit==="provider_id"&&p.currency==="INR"&&p.cycle==="monthly"
+      ? `₹${escape(p.price)} per Provider ID / month`
+      : `${escape(p.currency)} ${escape(p.price)} / ${escape(p.cycle)}`;
+    const terms=(p.terms??[]).map(term=>`<li>${escape(term)}</li>`).join("");
+    return `<article><h3>${escape(p.name)}</h3>
+      <p>${price}</p>
+      <ul>${p.features.map(feature=>`<li>${escape(feature)}</li>`).join("")}</ul>
+      ${limits?`<p>${limits}</p>`:""}
+      ${terms?`<details><summary>Subscription terms and conditions</summary><ul>${terms}</ul></details>`:""}</article>`;
+  }).join("")+"</div>";
 }
