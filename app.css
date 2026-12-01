@@ -78,3 +78,206 @@
 .faq { margin: 0; }
 .faq summary { cursor: pointer; font-weight: 700; }
 .faq p { margin-top: 8px; }
+
+.hero.hero-uploaded{min-height:0;padding:0;background:#dff1e8}.hero-uploaded img{display:block;position:static;width:100%;aspect-ratio:16/9;object-fit:contain;mask-image:none;opacity:1}.hero-uploaded .sponsored{position:absolute;right:10px;top:8px;margin:0;padding:4px 8px;border-radius:8px;background:#064b36;color:#fff}
+
+.provider-join-artwork{display:block;width:100%;aspect-ratio:16/9;object-fit:contain;background:#dff1e8;border-radius:12px}
+
+/* Keep the blur on the patient background layer. */
+.app:has(> #screen) { isolation: isolate; }
+.app:has(> #screen)::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: inherit;
+  filter: blur(5px);
+  clip-path: inset(0 round var(--patient-background-radius, 0px));
+}
+@media (min-width: 660px) {
+  .app:has(> #screen) { --patient-background-radius: 29px; }
+}
+
+.app:has(> #screen) {
+  --patient-ink: #151515;
+  --muted: var(--patient-ink);
+  color: var(--patient-ink);
+}
+.app:has(> #screen) :is(.brand, .subtitle, .iconbtn, .search, .search input, .link, .tile, .chev, .number, .notice, .subtle, .field input, .field select, .nav button[aria-current=page]) {
+  color: var(--patient-ink);
+}
+.app:has(> #screen) a { color: var(--patient-ink); }
+.app:has(> #screen) .hero a { color: inherit; }
+.app:has(> #screen) .search input::placeholder { color: var(--patient-ink); opacity: .8; }
+
+.patient-brand-emblem {
+  position: relative;
+  width: 44px;
+  aspect-ratio: 1;
+  flex: none;
+  overflow: hidden;
+  mix-blend-mode: multiply;
+}
+.patient-brand-emblem img {
+  position: absolute;
+  display: block;
+  width: 345%;
+  height: auto;
+  max-width: none;
+  left: -24%;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.app:has(> #screen) > .compact-home-header {
+  grid-template-columns: auto auto;
+  justify-content: space-between;
+  padding: 8px 22px 3px;
+}
+.compact-home-header .patient-brand-emblem { width: 38px; }
+.app:has(> .compact-home-header) > #screen { padding-top: 4px; }
+.app:has(> .compact-home-header) .intro { margin-bottom: 12px; }
+@media (max-width: 360px) {
+  .app:has(> #screen) > .compact-home-header { padding-inline: 14px; }
+}
+
+.app:has(> #screen) {
+  --raised: inset 0 2px 3px #ffffffd0, inset 0 -3px 5px #5a9b8126,
+    0 4px 6px #194c3636, 0 10px 18px #275b4547;
+}
+.app:has(> #screen) .hero {
+  box-shadow: inset 0 2px 3px #d9ffe48c, inset 0 -4px 7px #002d217d,
+    0 5px 8px #0a3d2a52, 0 12px 21px #235b436b;
+}
+.app:has(> #screen) .primary {
+  box-shadow: inset 0 2px 2px #b4f3d06d, inset 0 -3px 5px #01291e80,
+    0 4px 6px #174a3752, 0 10px 17px #174a375e;
+}
+.app:has(> #screen) :is(.chip, .stat) {
+  box-shadow: inset 0 2px 2px #f5fff2df, 0 4px 7px #24554036, 0 7px 12px #24554032;
+}
+.app:has(> #screen) .chip[aria-pressed=true] {
+  box-shadow: inset 0 2px 4px #003d2b75, 0 4px 8px #24554057;
+}
+.app:has(> #screen) .facility img {
+  box-shadow: 0 3px 6px #1c55394a, 0 5px 10px #1c55392e;
+}
+.app:has(> #screen) .nav {
+  box-shadow: inset 0 2px 3px #bdf4d594, inset 0 -4px 8px #00271bcc,
+    0 -4px 9px #25523f40, 0 -9px 22px #25523f50;
+}
+.app:has(> #screen) .nav button[aria-current=page] {
+  box-shadow: inset 0 2px 3px #ffffffe0, inset 0 -3px 5px #1c6e4359,
+    0 3px 5px #002316b0, 0 7px 12px #002316bf;
+}
+
+.facility:not(:has(> figure)){grid-template-columns:minmax(0,1fr) auto;padding:12px 14px}
+#screen .field textarea{width:100%;min-height:100px;font:inherit;padding:12px;border:1px solid #a9c8ba;border-radius:12px;background:#eff8f2;color:#151515}
+#screen [aria-label="Directory filters"]{flex-wrap:wrap}
+#screen [aria-label="Directory filters"] .field{min-width:115px;margin:0}
+
+/* Shared BANR palette and raised controls */
+:root {
+  --banr-ink:#14223c;
+  --banr-muted:#485975;
+  --banr-accent:#214bc0;
+  --banr-focus:#4169ec;
+  --banr-canvas:#d0daeb;
+  --banr-border:#a5b9db;
+  --banr-field:#f1f5fd;
+  --banr-tint:#e4edff;
+  --banr-background:radial-gradient(ellipse at 45% 10%,#f4f7fc,#dce6f5 78%);
+  --banr-surface:linear-gradient(145deg,#f7faff,#dfe8f6);
+  --banr-action:linear-gradient(145deg,#4169ec,#214bc0);
+  --banr-nav:linear-gradient(130deg,#375bc7,#233879);
+  --banr-selected:linear-gradient(145deg,#eaf2ff,#adc6ff);
+  --banr-raised:inset 0 2px 3px #fff,inset 0 -3px 5px #5d7fba24,0 4px 6px #314b7840,0 10px 18px #314b7830;
+  --banr-action-shadow:inset 0 2px 2px #dbe5ff7a,inset 0 -3px 5px #182c8059,0 4px 6px #314b7840,0 8px 15px #314b784a;
+}
+body {
+  --green:var(--banr-accent);
+  --muted:var(--banr-muted);
+  --raised:var(--banr-raised);
+  color:var(--banr-ink);
+  background:var(--banr-canvas);
+}
+.app,.app:has(> #screen),body:has(> .onboarding) {background:var(--banr-background)}
+.app:has(> #screen) {
+  --patient-ink:var(--banr-ink);
+  --muted:var(--banr-muted);
+  --raised:var(--banr-raised);
+}
+:is(.raised,.search,.chip,.iconbtn){background:var(--banr-surface)}
+:is(.primary,.chip[aria-pressed=true],.app:has(> #screen) .primary,.app:has(> #screen) .chip[aria-pressed=true]){
+  background:var(--banr-action);
+  box-shadow:var(--banr-action-shadow);
+}
+.app:has(> #screen) .hero{background:linear-gradient(135deg,#503fe0,#2c268e)}
+.app:has(> #screen) .hero strong{color:#d9ddff}
+.app:has(> #screen) .nav{background:var(--banr-nav)}
+.app:has(> #screen) .nav button[aria-current=page]{background:var(--banr-selected)}
+:is(.tag,.stat,.notice){background:var(--banr-tint)}
+:is(button,a,input,select,textarea):focus-visible{outline-color:var(--banr-focus)}
+.field :is(input:not([type="checkbox"]),select,textarea) {
+  color:var(--banr-ink);
+  background:var(--banr-field);
+  border-color:var(--banr-border);
+}
+:is(.admin-shell,.onboarding,.provider-page) button:not([class]){
+  min-height:40px;
+  padding:8px 12px;
+  border-radius:12px;
+  background:var(--banr-surface);
+  box-shadow:var(--banr-raised);
+}
+@media(prefers-reduced-motion:no-preference){
+  :is(.admin-shell,.onboarding,.provider-page) button:not([class]){transition:transform 150ms ease,filter 150ms ease}
+  @media(hover:hover){
+    :is(.admin-shell,.onboarding,.provider-page) button:not([class]):hover:not(:disabled){transform:translateY(-2px);filter:brightness(1.035)}
+  }
+  :is(.admin-shell,.onboarding,.provider-page) button:not([class]):active:not(:disabled){transform:translateY(2px);filter:brightness(.96)}
+}
+
+/* Patient header and location picker */
+.app:has(> #screen) .compact-home-header{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;padding-block:12px;text-align:left}
+.compact-home-header .patient-wordmark{display:flex;align-items:center;gap:4px;background:transparent;font-size:17px;font-weight:900;padding:0}
+.compact-home-header .place{min-width:0;padding-inline:8px;justify-self:start;max-width:100%}
+.compact-home-header .place span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.compact-home-header .search{grid-column:1/-1;grid-row:2;margin:0}
+.compact-home-header .search input{height:42px}
+.patient-header-actions{display:flex;align-items:center;gap:7px}
+.patient-header-actions .primary{padding:10px;font-size:12px;white-space:nowrap}
+.patient-header-actions .iconbtn{width:34px;height:34px}
+.patient-header-actions .icon{width:19px;height:19px}
+#location-dialog{border:0;color:var(--patient-ink);width:min(430px,calc(100% - 36px));max-height:85dvh;overflow:auto;padding:20px}
+#location-dialog::backdrop{background:#14223c66;backdrop-filter:blur(5px)}
+#location-dialog #location-status:empty,#location-dialog #location-results:empty{display:none}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(max-width:380px){.compact-home-header .patient-wordmark .patient-brand-emblem{width:23px}.compact-home-header .place .icon{width:13px}.patient-header-actions .primary{padding-inline:7px}}
+
+.app:has(> #screen) :is(.field input,.field select,.field textarea){background:var(--banr-field);border-color:var(--banr-border)}
+.app:has(> #screen) .patient-header-actions .primary{color:#fff}
+
+#results .facility-grid {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+  margin-bottom:14px;
+}
+#results .facility-grid > .facility {
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  justify-content:center;
+  aspect-ratio:1;
+  min-width:0;
+  margin:0;
+  padding:12px 27px 12px 12px;
+}
+#results .facility-grid > .facility:has(figure){justify-content:flex-start}
+#results .facility-grid .facility h3{font-size:clamp(14px,3.5vw,20px);overflow-wrap:anywhere}
+#results .facility-grid .facility p{font-size:12px;overflow-wrap:anywhere}
+#results .facility-grid .facility img{height:clamp(42px,12vw,90px)}
+#results .facility-grid .facility .chev{position:absolute;right:7px;bottom:10px}
