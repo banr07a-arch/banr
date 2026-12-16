@@ -1,0 +1,23 @@
+--- a/backend.js
++++ b/backend.js
+@@ -25,6 +25,19 @@
+     email, password, options: { emailRedirectTo: window.location.origin },
+   })),
+   signOut: () => data(client.auth.signOut()),
++  homeBanners: () => data(
++    client
++      .from("home_banners")
++      .select("id,title,description,image_url,sponsored,sort_order,starts_at,ends_at")
++      .eq("is_published", true)
++      .order("sort_order", { ascending: true })
++  ).then((rows) => {
++    const now = Date.now();
++    return (rows ?? []).filter((row) =>
++      (!row.starts_at || Date.parse(row.starts_at) <= now) &&
++      (!row.ends_at || Date.parse(row.ends_at) > now)
++    );
++  }),
+   facilities: () => data(client.from("facilities").select("*,doctors(*)").order("name")),
+   facilitySessions: (doctorIds, day) => doctorIds.length
+     ? data(client.from("opd_sessions").select("doctor_id,starts_at,ends_at,status,booked_count,capacity")
+

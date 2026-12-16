@@ -1,0 +1,155 @@
+# Proposed compatibility patch for https://github.com/banr07a-arch/banr
+# Base: Turn 2 snapshot (backend.js, portal.js) + Super Admin PR #8 / PR #9 adapter.
+# NOTE: Because external repo source for PR #8 & PR #9 is inaccessible from this container,
+# review line offsets against current HEAD before running `git apply`.
+
+--- a/backend.js
++++ b/backend.js
+@@ -34,11 +34,42 @@
+   sessions: doctorId => data(client.from("opd_sessions").select("*").eq("doctor_id", doctorId)
+     .gt("ends_at", new Date().toISOString()).neq("status", "closed").order("starts_at")),
+-  profile: () => data(client.from("patient_profiles").select("name,age,sex").maybeSingle()),
+-  saveProfile: (userId, details) => data(client.from("patient_profiles").upsert({ ...details, user_id: userId })),
++  profile: async () => {
++    const res = await client.from("patient_profiles")
++      .select("name,age,sex,account_status,status_reason")
++      .maybeSingle();
++    if (res.error && String(res.error.message || "").includes("account_status")) {
++      return data(client.from("patient_profiles").select("name,age,sex").maybeSingle());
++    }
++    if (res.error) throw res.error;
++    return res.data;
++  },
++  saveProfile: (userId, { name, age, sex }) =>
++    data(client.from("patient_profiles").upsert({ user_id: userId, name, age, sex })),
+   appointments: () => data(client.rpc("banr_my_appointments")),
+   book: (sessionId, { name, age, sex }) => data(client.rpc("banr_book_session", {
+     p_session: sessionId, p_name: name, p_age: age, p_sex: sex,
+   })),
++  cancelAppointment: appointmentId =>
++    data(client.rpc("banr_patient_cancel_appointment", { p_appointment: appointmentId })),
++  homeBanners: async () => {
++    const res = await client.from("home_banners")
++      .select("id,title,description,image_url,sponsored,sort_order,is_published,starts_at,ends_at")
++      .eq("is_published", true)
++      .order("sort_order", { ascending: true });
++    return res.error ? [] : (res.data ?? []);
++  },
++  appContent: async () => {
++    const res = await client.from("app_content")
++      .select("key,payload,is_published")
++      .eq("is_published", true);
++    return res.error ? [] : (res.data ?? []);
++  },
++  supportRequests: () =>
++    data(client.from("support_requests")
++      .select("id,category,subject,message,status,admin_response,created_at")
++      .order("created_at", { ascending: false })),
++  submitSupportRequest: ({ category = "general", subject, message }) =>
++    data(client.from("support_requests").insert({ category, subject, message }).select().single()),
+ };
+ 
+--- a/portal.js
++++ b/portal.js
+@@ -66,10 +66,43 @@
+ 
+ async function loadAccount() {
+   facilities = await read(client.rpc("banr_provider_facilities"));
+   if (!facilities.length) {
+-    screen.innerHTML = '<h1 class="pagehead">Facility access required</h1><p class="panel raised">This account has no assigned facility.</p>' +
+-      button("Sign Out", "signout");
++    let requests = [];
++    try {
++      requests = await read(client.rpc("banr_provider_my_onboarding"));
++    } catch {
++      requests = [];
++    }
++    const requestList = requests.length
++      ? '<section class="panel raised stack"><h2>Onboarding Applications</h2>' +
++        requests.map(r =>
++          `<p><strong>${escape(r.facility_name)}</strong> (${escape(r.facility_type)}) · ${escape(r.status.toUpperCase())}` +
++          `${r.review_note ? " · " + escape(r.review_note) : ""}</p>`
++        ).join("") + "</section>"
++      : "";
++    screen.innerHTML = '<h1 class="pagehead">Facility access required</h1>' +
++      '<p class="panel raised">This account has no assigned facility.</p>' +
++      requestList +
++      '<form class="panel raised stack" data-form="onboarding"><h2>Apply for Facility Onboarding</h2>' +
++      '<label class="field">Type<select name="facility_type"><option value="Clinic">Clinic</option><option value="Hospital">Hospital</option></select></label>' +
++      field("Facility name", "facility_name", "", "required") +
++      field("Locality / Area", "area", "", "required") +
++      field("Address", "address", "", "required") +
++      field("Opening hours", "hours", "9:00 AM - 8:00 PM", "required") +
++      field("Public contact", "contact", "") +
++      field("Lead doctor name", "initial_doctor_name", "", "required") +
++      field("Specialty", "initial_doctor_specialty", "General", "required") +
++      field("Consultation fee (₹)", "initial_doctor_fee", "500", 'type="number" min="0" required') +
++      '<button class="primary">Submit Onboarding Request</button></form>' +
++      button("Sign Out", "signout");
+     return;
+   }
+   if (!facilities.some(item => item.id === facilityId)) facilityId = facilities[0].id;
+   await loadDoctors();
+   render();
+ }
+ 
+--- /dev/null
++++ b/admin/admin-api.js
+@@ -0,0 +1,52 @@
++// Shared Supabase contract for BANR Super Admin Portal (/admin/)
++// Requires authenticated user present in banr_private.super_admins;
++// all authorization is enforced server-side inside SECURITY DEFINER RPCs.
++export function createAdminApi(supabaseClient) {
++  const call = async (promise) => {
++    const { data, error } = await promise;
++    if (error) throw error;
++    return data;
++  };
++
++  return {
++    overview: () => call(supabaseClient.rpc("banr_admin_overview")),
++
++    // Phase 1: Home Banners & App Content
++    listBanners: () => call(supabaseClient.rpc("banr_admin_list_banners")),
++    upsertBanner: ({ id = null, title, description = "", imageUrl = null, sponsored = false, sortOrder = 0, isPublished = false, startsAt = null, endsAt = null }) =>
++      call(supabaseClient.rpc("banr_admin_upsert_banner", {
++        p_id: id, p_title: title, p_description: description, p_image_url: imageUrl,
++        p_sponsored: sponsored, p_sort_order: sortOrder, p_is_published: isPublished,
++        p_starts_at: startsAt, p_ends_at: endsAt,
++      })),
++    reorderBanners: (ids) => call(supabaseClient.rpc("banr_admin_reorder_banners", { p_ids: ids })),
++    deleteBanner: (id) => call(supabaseClient.rpc("banr_admin_delete_banner", { p_id: id })),
++    uploadBannerImage: async (file, path) => {
++      const { error } = await supabaseClient.storage.from("banr-banners").upload(path, file, { upsert: true });
++      if (error) throw error;
++      return supabaseClient.storage.from("banr-banners").getPublicUrl(path).data.publicUrl;
++    },
++    listAppContent: () => call(supabaseClient.rpc("banr_admin_list_app_content")),
++    upsertAppContent: (key, payload, isPublished = true) =>
++      call(supabaseClient.rpc("banr_admin_upsert_app_content", {
++        p_key: key, p_payload: payload, p_is_published: isPublished,
++      })),
++
++    // Phase 2: Facility / Provider Onboarding, Patient Status, Support, Audit Logs
++    listOnboarding: (status = null) => call(supabaseClient.rpc("banr_admin_list_onboarding", { p_status: status })),
++    reviewOnboarding: (requestId, decision, note = null) =>
++      call(supabaseClient.rpc("banr_admin_review_onboarding", {
++        p_request_id: requestId, p_decision: decision, p_note: note,
++      })),
++    setFacilityStatus: (facilityId, status, reason = null) =>
++      call(supabaseClient.rpc("banr_admin_set_facility_status", {
++        p_facility_id: facilityId, p_status: status, p_reason: reason,
++      })),
++    listPatients: () => call(supabaseClient.rpc("banr_admin_list_patients")),
++    setPatientStatus: (userId, status, reason = null) =>
++      call(supabaseClient.rpc("banr_admin_set_patient_status", {
++        p_user_id: userId, p_status: status, p_reason: reason,
++      })),
++    listSupportRequests: () => call(supabaseClient.rpc("banr_admin_list_support_requests")),
++    replySupport: (requestId, status, response) =>
++      call(supabaseClient.rpc("banr_admin_reply_support", {
++        p_request_id: requestId, p_status: status, p_response: response,
++      })),
++    listAuditLogs: (limit = 50) => call(supabaseClient.rpc("banr_admin_list_audit_logs", { p_limit: limit })),
++  };
++}

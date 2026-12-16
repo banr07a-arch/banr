@@ -1,0 +1,208 @@
+.admin-page .app {
+  max-width: 1400px;
+}
+
+.admin-page .top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  text-align: left;
+  padding: 20px clamp(18px, 4vw, 44px) 12px;
+}
+
+.admin-page main {
+  padding: 12px clamp(18px, 4vw, 44px) 48px;
+}
+
+.admin-auth-shell {
+  display: flex;
+  justify-content: center;
+  padding-top: 24px;
+}
+
+.admin-auth-card {
+  width: min(100%, 460px);
+}
+
+.admin-topbar-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.admin-topbar-row .pagehead {
+  margin: 0 0 4px;
+}
+
+.admin-topbar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.admin-desktop-grid {
+  display: grid;
+  gap: 18px;
+  align-items: start;
+}
+
+@media (min-width: 1000px) {
+  .admin-desktop-grid {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  }
+}
+
+.admin-banner-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+
+.admin-banner-row {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  gap: 12px;
+  padding: 12px;
+  border-radius: 16px;
+  background: #edf9f1;
+  border: 1px solid #b5d8c6;
+  align-items: center;
+}
+
+.admin-banner-row.is-selected {
+  border-color: var(--green);
+  box-shadow: 0 0 0 2px #14694d40;
+}
+
+.admin-banner-thumb {
+  width: 96px;
+  height: 60px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #d7ede0;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  padding: 4px;
+}
+
+.admin-banner-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.admin-banner-info {
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+}
+
+.admin-banner-title-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.admin-banner-controls {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.admin-banner-controls .chip {
+  min-height: 40px;
+  padding: 8px 12px;
+  font-size: 13px;
+}
+
+.admin-pill {
+  display: inline-block;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  background: #d6ece0;
+  color: #102b22;
+}
+
+.admin-pill.is-live {
+  background: #14694d;
+  color: #ffffff;
+}
+
+.admin-pill.is-draft {
+  background: #f5e6c4;
+  color: #5c4004;
+}
+
+.admin-preview-wrap {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 16px;
+  background: #f3fbf6;
+  border: 1px dashed #92bfaa;
+}
+
+.admin-preview-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.admin-hero-preview {
+  min-height: 148px;
+}
+
+.admin-upload-box {
+  padding: 12px;
+  border-radius: 14px;
+  background: #f4fbf7;
+  border: 1px solid #c3e2d2;
+}
+
+.admin-two-col {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.admin-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.admin-checkbox input {
+  width: 18px;
+  height: 18px;
+}
+
+.admin-editor-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: flex-end;
+}
+
+.admin-danger {
+  color: #8b2417;
+  background: #fdeceb;
+}
+
+.admin-banner-alert,
+.admin-banner-status {
+  margin-bottom: 12px;
+}

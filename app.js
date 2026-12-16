@@ -56,7 +56,10 @@ const waitEstimate=b=>{
  return {ahead:b.patients_ahead,minutes:b.opd_status==="paused"||remaining==null?null:Math.ceil(remaining+b.patients_ahead*b.consultation_minutes)};
 };
 let page="home",previous=[],selected={},activeBooking=null,authReturn="details",pendingPhone="",query="",category="",historyTab="upcoming";
-let walkInFacility=new URLSearchParams(location.search).get("facility");
+const entryParams=new URLSearchParams(location.search);
+let walkInFacility=entryParams.get("facility");
+let pendingListing=walkInFacility?null:entryParams.get("listing");
+const entryDoctor=entryParams.get("doctor");
 const facility=()=>facilities.find(item=>item.id===selected.facility);
 const doctor=()=>facility()?.doctors[selected.doctor];
 const signedIn=()=>live?Boolean(user):Boolean(phone);
@@ -266,6 +269,22 @@ async function openSchedule(){
   if(request===scheduleRequest){scheduleLoading=false;if(page==="schedule")render();}
  }
 }
+async function openListingEntry(){
+ if(!pendingListing||catalogError||page!=="home")return false;
+ const f=facilities.find(item=>item.id===pendingListing);
+ // Keep failed catalog requests retryable, but consume a resolved or missing listing once.
+ pendingListing=null;
+ if(!f)return false;
+ selected={facility:f.id};
+ facilitySessions=null;
+ go("facility");
+ const doctorIndex=entryDoctor?f.doctors.findIndex(d=>d.id===entryDoctor):-1;
+ if(doctorIndex>=0){
+  selected={facility:f.id,doctor:doctorIndex,date:dayKey()};
+  await openSchedule();
+ }else if(live)void refreshFacilitySessions(f);
+ return true;
+}
 function login(){
  if(live)return pageTitle("Email Login")+
  '<form class="panel raised stack" data-form="email-login">'+
@@ -430,7 +449,7 @@ document.addEventListener("click",async event=>{
  case "facility":selected={facility:value};facilitySessions=null;go("facility");if(live)void refreshFacilitySessions(facility());break;
  case "book":selected={facility:selected.facility,doctor:Number(value),date:dayKey()};await openSchedule();break;
  case "retry-schedule":await openSchedule();break;
- case "retry-catalog":await loadCatalog();render();break;
+ case "retry-catalog":await loadCatalog();if(!await openListingEntry())render();break;
  case "date":selected.date=value;selected.session=null;render();break;
  case "session":selected.session=Number(value);render();break;
  case "continue":
@@ -612,6 +631,6 @@ async function start(){
   const found=walkins();
   if(found.length===1){activeBooking=found[0];page="token";}
  }
- render();
+ if(!await openListingEntry())render();
 }
 start();

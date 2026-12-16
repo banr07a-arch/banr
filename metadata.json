@@ -1,0 +1,6 @@
+{
+  "name": "BANR",
+  "description": "Clinic discovery, OPD appointment booking, live queue token tracking, and staff provider portal.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -3,3 +3,31 @@ dist/
 .env
 .env.*
 !.env.example
+
+# Android and local development
+*.iml
+.gradle
+.kotlin
+/local.properties
+/.idea/caches
+/.idea/libraries
+/.idea/modules.xml
+/.idea/workspace.xml
+/.idea/navEditor.xml
+/.idea/assetWizardSettings.xml
+.DS_Store
+/build
+/captures
+.externalNativeBuild
+.cxx
+local.properties
+debug.keystore
+.android-preview/
+
+# Editor exports and private signing files
+.aistudio/
+public/assets/aistudio/
+*.jks
+*.keystore
+keystore.properties
+/app/google-services.json

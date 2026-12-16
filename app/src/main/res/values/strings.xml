@@ -1,0 +1,15 @@
+<resources>
+    <string name="app_name">BANR</string>
+    <string name="brand_subtitle">Save Your Time</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_token">My Token</string>
+    <string name="nav_appointments">Appointments</string>
+    <string name="nav_account">Account</string>
+    <string name="search_placeholder">Search doctors, clinics, hospitals…</string>
+    <string name="select_location">Select location</string>
+    <string name="notifications_title">Notifications</string>
+    <string name="notifications_empty">No new notifications.</string>
+    <string name="back_cd">Go back</string>
+    <string name="notifications_cd">Notifications</string>
+    <string name="provider_portal_title">Provider Portal</string>
+</resources>
