@@ -5,6 +5,29 @@ import { patientDefaults, providerDefaults, contentWithDefaults, httpsUrl } from
 const url = import.meta.env.VITE_SUPABASE_URL;
 const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
 const client = url && key ? createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } }) : null;
+const recoveryOwner = "banr07a@gmail.com";
+const recoveryKey = "banr-owner-recovery";
+const recoveryRedirect = new URL("./", location.href).href;
+const recoveryMemory = new Map();
+let recoveryUserId = null;
+const recovery = url && key ? createClient(url, key, { auth: {
+  flowType: "pkce", storageKey: recoveryKey, persistSession: true,
+  autoRefreshToken: false, detectSessionInUrl: false,
+  storage: {
+    getItem: key => (key.startsWith(recoveryKey + "-") && key.endsWith("-code-verifier")) ? localStorage.getItem(key) : recoveryMemory.get(key) ?? null,
+    setItem: (key, value) => (key.startsWith(recoveryKey + "-") && key.endsWith("-code-verifier")) ? localStorage.setItem(key, value) : recoveryMemory.set(key, value),
+    removeItem: key => (key.startsWith(recoveryKey + "-") && key.endsWith("-code-verifier")) ? localStorage.removeItem(key) : recoveryMemory.delete(key),
+  },
+} }) : null;
+
+function recoveryForm() {
+  hideAdminNavigation();
+  signOut.hidden = true;
+  screen.innerHTML = '<form class="panel raised stack" data-form="recovery"><h2>Set Your BANR Password</h2>' +
+    '<label class="field">New password<input type="password" name="password" autocomplete="new-password" minlength="12" required></label>' +
+    '<label class="field">Confirm password<input type="password" name="confirm" autocomplete="new-password" minlength="12" required></label>' +
+    button("Save New Password", "submit") + '</form>';
+}
 const sessionKey = "banr-admin-session";
 let token = sessionStorage.getItem(sessionKey) || "";
 const screen = document.querySelector("#screen");
@@ -119,8 +142,8 @@ function login(mode = "username") {
     (isEmail
       ? '<label class="field">Super Admin Email<input name="email" type="email" autocomplete="email" required></label>' +
         '<label class="field">Password<input name="password" type="password" autocomplete="current-password" required></label>' +
-        '<p class="text-small">Available after registering an auth user in banr_private.super_admins and applying super-admin-platform-v2.sql.</p>' +
-        button("Sign In with Email", "submit")
+        button("Sign In with Email", "submit") +
+        '<button type="button" data-reset-banr>Forgot BANR Password?</button>'
       : '<label class="field">Username<input name="username" autocomplete="username" required minlength="3" maxlength="32" autocapitalize="none" spellcheck="false"></label>' +
         '<label class="field">Password<input name="password" type="password" autocomplete="current-password" required></label>' +
         (isSetup ? '<label class="field">Setup code<input name="setup" autocomplete="off" required></label><p>Use a password with at least 12 characters.</p>' : '') +
@@ -278,6 +301,19 @@ screen.addEventListener("change", async event => {
 });
 
 screen.addEventListener("click", event => {
+  const reset = event.target.closest("[data-reset-banr]");
+  if (reset) {
+    const email = reset.form.elements.email.value.trim().toLowerCase();
+    reset.disabled = true;
+    void run(async () => {
+      try {
+        if (email !== recoveryOwner) throw new Error("Enter your BANR owner email first.");
+        await data(recovery.auth.resetPasswordForEmail(email, { redirectTo: recoveryRedirect }));
+        status.textContent = "Check your BANR inbox. Open the reset link in this same browser.";
+      } finally { reset.disabled = false; }
+    });
+    return;
+  }
   const clear = event.target.closest("[data-clear-banner]");
   if (clear) {
     const entry = clear.closest("fieldset");
@@ -321,6 +357,21 @@ screen.addEventListener("submit", event => {
     const form = event.target;
     const key = form.dataset.form;
     const raw = Object.fromEntries(new FormData(form));
+    if (key === "recovery") {
+      if (!recoveryUserId) throw new Error("Open a fresh BANR password reset link.");
+      if (raw.password !== raw.confirm) throw new Error("The two passwords do not match.");
+      if (raw.password.length < 12) throw new Error("Use at least 12 characters.");
+      const { user } = await data(recovery.auth.getUser());
+      if (user?.id !== recoveryUserId || user.email?.toLowerCase() !== recoveryOwner) {
+        throw new Error("This is not the BANR owner recovery session.");
+      }
+      await data(recovery.auth.updateUser({ password: raw.password }));
+      recoveryUserId = null;
+      await recovery.auth.signOut({ scope: "local" }).catch(() => {});
+      login("email");
+      status.textContent = "Password saved. Sign in with your new password.";
+      return;
+    }
     if (key === "login") {
       if (form.dataset.mode === "email") {
         const email = raw.email?.trim().toLowerCase();
@@ -396,6 +447,30 @@ signOut.addEventListener("click", () => void run(async () => {
 
 if (!client) error.textContent = "Connect BANR to Supabase to use Super Admin.";
 else void run(async () => {
+  const callback = new URL(location.href);
+  const recoveryCode = callback.searchParams.get("code");
+  const recoveryFlow = callback.searchParams.get("sb_flow_id");
+  const hasAuthError = callback.searchParams.has("error") || callback.hash.startsWith("#error=");
+  if (recoveryCode || hasAuthError) {
+    history.replaceState(null, "", callback.pathname);
+    if (!recoveryCode) { login("email"); throw new Error("Reset link expired or was already used. Request a new one."); }
+    try {
+      const session = await data(recovery.auth.exchangeCodeForSession(recoveryCode, recoveryFlow ? { flowId: recoveryFlow } : undefined));
+      if (session.redirectType !== "recovery" || !session.user?.id ||
+          session.user.email?.toLowerCase() !== recoveryOwner) {
+        throw new Error("This is not a valid BANR owner recovery link.");
+      }
+      recoveryUserId = session.user.id;
+      token = "";
+      sessionStorage.removeItem(sessionKey);
+      recoveryForm();
+      return;
+    } catch (failure) {
+      await recovery.auth.signOut({ scope: "local" }).catch(() => {});
+      login("email");
+      throw new Error("Open a fresh password reset link in the same browser that requested it.");
+    }
+  }
   if (!token) { login(); return; }
   try { await dashboard(); }
   catch (failure) {
