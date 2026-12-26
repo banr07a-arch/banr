@@ -65,7 +65,7 @@ function signIn() {
   const email=input("Email address","email",contact,contact?'type=email readonly required':'type=email required autocomplete=email');
   screen.innerHTML='<form class="panel raised stack" data-form="account"><h2>'+
     (invitation ? "Register "+escape(invitation.facility) : "Resume registration")+'</h2>'+email+
-    (invitation ? '<p>Phone to verify after email confirmation · '+escape(invitation.phone)+'</p>' : '')+
+    (invitation ? '<p>Contact phone · '+escape(invitation.phone)+'</p>' : '')+
     input("Password","password","","type=password required maxlength=72")+'<div class="actions">'+
     (invitation?button("Create Account",'type="submit" value="register"'):"")+
     button("Sign In",'type="submit" value="login"')+'</div>'+
@@ -81,7 +81,7 @@ const fileRows=(key,paths)=>paths.map(path=>'<li>'+escape(path.split("/").slice(
 function profileProgress(p) {
   const steps = [
     ["Basic Registration", true],
-    ["Contact Verification", record.phoneVerified],
+    ["Email Verification", true],
     ["Facility Profile & Location", ["address","area","latitude","longitude","specialties","hours"].every(key=>String(p[key]??"").trim()) && Boolean(p.photos?.length)],
     ["Doctor & OPD Setup", Boolean(p.doctors?.length) && p.doctors.every(doctor=>doctor.name && doctor.specialty && String(doctor.fee??"").trim() && Number(doctor.minutes)>0)],
     ["Document Verification", false]
@@ -102,9 +102,7 @@ function renderProfile() {
   const choices=record.plan && !plans.some(plan=>plan.id===record.plan.id) ? [...plans,record.plan] : plans;
   screen.innerHTML=panel('<h2>'+escape(record.facility)+'</h2><p>'+escape(user.email)+'</p>'+
     (record.phoneVerified?'<p>Mobile verified · '+escape(record.phone)+'</p>':
-      '<p>Verify '+escape(record.phone)+' to submit the profile.</p>'+
-      button("Send SMS code",'type="button" data-action="otp"')+
-      '<form class="stack" data-form="otp" hidden>'+input("SMS code","otp","","required inputmode=numeric autocomplete=one-time-code maxlength=8")+button("Verify Phone",'type="submit"')+'</form>')+
+      '<p>Email verified. Contact phone · '+escape(record.phone)+' · BANR will check your contact and authority during Admin review. No SMS code required.</p>')+
     (record.reason?'<p role="status">Requested correction: '+escape(record.reason)+'</p>':"")+'<div data-profile-progress>'+profileProgress(p)+'</div><button type="button" data-action="logout">Sign Out</button>')+
     '<form class="panel raised stack" data-form="profile"><h2>Facility profile</h2><p>Your progress saves as you edit.</p>'+
     '<label class="field">Facility type<select name="type">'+option("","Choose type",p.type)+option("Clinic","Clinic",p.type)+option("Hospital","Hospital",p.type)+'</select></label>'+
@@ -214,12 +212,6 @@ screen.addEventListener("submit", event=>{
         await data(client.auth.signInWithPassword({email:fields.email.trim(),password:fields.password}));
         await activate();
       }
-    } else if (form.dataset.form==="otp") {
-      clearTimeout(debounce);
-      await data(client.auth.verifyOtp({phone:record.phone,token:fields.otp.trim(),type:"phone_change"}));
-      await save();
-      record=await profile("load");
-      renderProfile();
     } else {
       await save();
       record=await profile("submit",currentProfile());
@@ -266,11 +258,6 @@ screen.addEventListener("click",event=>{
   }
   void run(async()=>{
     switch(target.dataset.action) {
-      case "otp":
-        await data(client.auth.updateUser({phone:record.phone}));
-        screen.querySelector('[data-form="otp"]').hidden=false;
-        status.textContent="SMS code sent.";
-        break;
       case "verify-again": {
         const result=await edge(client,{action:"verify_again",token:token()});
         status.textContent=result.sent?"Verification email sent.":"Verification email queued.";

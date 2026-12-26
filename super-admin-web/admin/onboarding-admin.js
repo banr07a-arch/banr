@@ -244,6 +244,7 @@ function reviewMarkup(id, r) {
   const detail = (title, value) => value ? '<p><strong>' + escape(title) + '</strong> · ' + escape(value) + '</p>' : "";
   const files = [...(profile.photos ?? []), ...(profile.documents ?? [])];
   return panel('<h4>Application details</h4>' +
+    detail("Contact phone", r.phone) + '<p>' + (r.phoneVerified ? 'Phone verified by SMS' : 'Phone not verified by SMS. Confirm contact and authority independently before approval.') + '</p>' +
     (Object.keys(profile).length ? Object.entries({
       Type: profile.type, Address: profile.address, Area: profile.area, License: profile.license,
       Specialties: profile.specialties, Hours: profile.hours, "Payout (optional)": profile.payout,
@@ -261,6 +262,8 @@ function reviewMarkup(id, r) {
       (m.lastError ? ' · ' + escape(m.lastError) : "") + '</li>').join("") + '</ul>' : "<p>No messages.</p>") +
     (r.history.at(-1)?.status === "Pending Approval" ? '<form data-form="decision" data-id="' + escape(id) + '" class="stack">' +
       area("Reason (required for corrections or rejection)", "reason", "", "maxlength=3000") +
+      (!r.phoneVerified ? '<label><input type="checkbox" name="contact_reviewed" value="yes"> I independently verified the facility contact number and the applicant’s authority to represent this facility.</label>' +
+        area("Contact and authority review note (required to approve)", "contact_review_note", "", "maxlength=1000") : "") +
       '<div class="actions">' + button("Approve", 'type="submit" value="approve"') +
       '<button type="submit" value="correction">Request correction</button><button type="submit" value="reject">Reject</button></div></form>' : ""));
 }
@@ -379,8 +382,9 @@ screen.addEventListener("submit", event => {
     } else {
       const name = event.submitter?.value;
       if (!["approve", "reject", "correction"].includes(name)) return;
+      if (name === "approve" && form.elements.contact_reviewed && (!form.elements.contact_reviewed.checked || (fields.contact_review_note || "").trim().length < 10)) throw new Error("Verify the contact and authority independently and enter a review note before approval.");
       if (name === "approve" && !confirm("Approve and publish this provider to the patient app?")) return;
-      await admin(name, { id, reason: fields.reason });
+      await admin(name, { id, reason: fields.reason, contact_reviewed: fields.contact_reviewed === "yes", contact_review_note: (fields.contact_review_note || "").trim() });
       await send(id);
     }
     await draw(); status.textContent = "Saved.";

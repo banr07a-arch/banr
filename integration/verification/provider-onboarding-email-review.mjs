@@ -1,0 +1,52 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { PGlite } from '@electric-sql/pglite';
+import { pgcrypto } from '@electric-sql/pglite/contrib/pgcrypto';
+const db=new PGlite({extensions:{pgcrypto}});
+try {
+const migration=await readFile(new URL('../../supabase/provider-onboarding-email-review.sql',import.meta.url),'utf8');
+await db.exec(await readFile(new URL('./admin-fixture.sql',import.meta.url),'utf8'));
+await db.exec(`create schema storage; create table storage.objects(bucket_id text,name text);
+create function banr_private.onboarding_step(p_id uuid,p_status text) returns void language sql set search_path='' as $$ update banr_private.onboarding_requests set status=p_status,changed_at=now(),history=history||jsonb_build_array(jsonb_build_object('status',p_status,'at',now())) where id=p_id and status<>p_status; $$;
+create function banr_private.onboarding_link(p_id uuid) returns void language sql as $$ select; $$;`);
+for(const tag of ['profile_original','admin_original']) await db.exec(migration.split('$'+tag+'$')[1]);
+await db.exec(migration);
+const id=n=>'00000000-0000-0000-0000-'+String(n).padStart(12,'0');
+const user=id(1), other=id(2), unconfirmed=id(3), request=id(4), plan=id(5);
+const token='ab'.repeat(32);
+await db.exec(`
+insert into auth.users(id,email,email_confirmed_at) values ('${user}','facility@example.test',now()),('${other}','other@example.test',now()),('${unconfirmed}','unconfirmed@example.test',null);
+insert into banr_private.admin_accounts(username) values ('testadmin');
+insert into banr_private.admin_sessions values (extensions.digest('${token}','sha256'),'testadmin',now()+interval '1 hour');
+insert into banr_private.onboarding_templates(key,subject,body) values ('approval','Synthetic approval','Synthetic approval');
+insert into banr_private.onboarding_plans(id,details) values ('${plan}','{"name":"Test plan","price":499}');
+insert into banr_private.onboarding_requests(id,facility_name,contact_name,phone,email,mode,status,user_id)
+values ('${request}','Synthetic clinic','Synthetic applicant','+919999999999','facility@example.test','self','Email Verified','${user}');
+insert into storage.objects values ('banr-provider-uploads','${user}/photo'),('banr-provider-uploads','${user}/license');
+grant execute on function public.banr_onboarding_profile(text,jsonb) to authenticated;
+grant execute on function public.banr_onboarding_admin(text,text,jsonb) to anon;
+`);
+const profile={type:'Clinic',address:'Synthetic address',area:'Synthetic area',latitude:'19.1',longitude:'73.1',license:'synthetic-license',specialties:'general',hours:'9-5',doctors:[{name:'Synthetic doctor',specialty:'general',fee:'500',minutes:'10'}],photos:[user+'/photo'],documents:[user+'/license']};
+const rpc=(action,p={})=>db.query('select public.banr_onboarding_profile($1,$2::jsonb) as v',[action,JSON.stringify(p)]).then(r=>r.rows[0].v);
+const admin=(action,p={},t=token)=>db.query('select public.banr_onboarding_admin($1,$2,$3::jsonb) as v',[t,action,JSON.stringify({id:request,...p})]).then(r=>r.rows[0].v);
+await db.exec('set role authenticated');
+const setUser=(u)=>db.query("select set_config('request.jwt.claim.sub',$1,false)",[u]);
+await setUser(unconfirmed); await assert.rejects(rpc('load'),/Confirm your email/);
+await setUser(other); assert.equal(await rpc('load'),null);
+await setUser(user); assert.equal((await rpc('load')).phoneVerified,false);
+await assert.rejects(rpc('submit',{profile:{...profile,documents:[]},plan_id:plan}),/Add valid doctors/);
+await assert.rejects(rpc('submit',{profile:{...profile,documents:[other+'/license']},plan_id:plan}),/uploaded file/);
+const saved=await rpc('submit',{profile,plan_id:plan}); assert.equal(saved.status,'Pending Approval'); assert.equal(saved.phoneVerified,false);
+await db.exec('reset role; set role anon');
+await assert.rejects(admin('approve',{},'aa'.repeat(32)),/Super Admin sign-in required/);
+const review=await admin('request'); assert.equal(review.phoneVerified,false); assert.equal(review.phone,'+919999999999');
+await assert.rejects(admin('approve'),/Verify the facility contact and authority/);
+await assert.rejects(admin('approve',{contact_reviewed:true,contact_review_note:'short'}),/Verify the facility contact and authority/);
+await admin('approve',{contact_reviewed:true,contact_review_note:'Synthetic independent contact review confirmed'});
+await db.exec('reset role');
+const result=(await db.query('select status,notes,facility_id from banr_private.onboarding_requests where id=$1',[request])).rows[0];
+assert.equal(result.status,'Approved');assert.match(result.notes[0].text,/Manual contact and authority review/);
+assert.equal((await db.query('select phone_confirmed_at from auth.users where id=$1',[user])).rows[0].phone_confirmed_at,null);
+assert.equal((await db.query('select booking_enabled from public.facilities where id=$1',[result.facility_id])).rows[0].booking_enabled,false);
+console.log('PASS: verified email + private complete profile required, SMS-free submission, administrator-only independent contact review, audit record, no false phone verification, booking remains inactive.');
+} finally {await db.close();}
