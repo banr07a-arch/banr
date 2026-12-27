@@ -15,7 +15,6 @@ The preview preserves the user's `/admin/`, `/admin/onboarding.html`, and `/admi
 Validation commands:
 
 ```powershell
-node --test --test-isolation=none tests/super-admin.test.mjs
 node ../node_modules/vite/bin/vite.js build
 node tests/browser-check.mjs
 node tests/home-media-check.mjs
@@ -29,4 +28,4 @@ The browser check uses an existing installed Playwright runtime and Chromium; it
 
 The fixtures exercise UI behavior and request payloads. They do not reproduce the database, enforce real authorization, deliver messages, persist changes, or validate production data. The sample file-download and external patient/provider destinations are link-contract checks only. Banner upload responses use a synthetic HTTPS image URL. A preview-only service worker fulfills that one URL with an in-memory sample image; it makes no external request. The automated browser also has a fallback route for this URL. Actual uploaded image storage remains unverified.
 
-Do not deploy the fixture server or include `tests/` as an app entry. The root Vercel Preview and Production build includes the three admin HTML pages alongside the existing patient, Provider and registration pages. Fixtures run only in the local test server.
+Do not deploy the fixture server or include `tests/` as an app entry. The root Vercel Preview and Production build includes the three admin HTML pages alongside the existing patient and Provider pages. Fixtures run only in the local test server.
