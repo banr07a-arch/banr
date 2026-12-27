@@ -1,0 +1,748 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#214bc0">
+  <title>BANR Demo Provider · Practice Mode</title>
+  <style>:root{font-family:Inter,Arial,sans-serif;color:#102b22;background:#a7cdbf;--green:#064b36;--surface:#ddf0e7;--muted:#3f6556;--raised:inset 1px 2px 3px #ffffffad,5px 7px 13px #416e5c45,-3px -3px 10px #f6fffa99}*{box-sizing:border-box}body{margin:0}button,input,select{font:inherit}button,a,input,select{-webkit-tap-highlight-color:transparent}button{border:0;cursor:pointer;color:inherit}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #27815e;outline-offset:3px}button:disabled{opacity:.5;cursor:default}h1,h2,h3,p{margin:0}p{line-height:1.5}a{color:var(--green)}.app{position:relative;max-width:640px;margin:auto;background:radial-gradient(ellipse at 48% 12%,#e1f3e9,#cae8db 75%);min-height:100dvh;box-shadow:0 0 45px #164d3b3d}.top{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;padding:18px 22px 7px;text-align:center}.brand{color:var(--green);font-weight:900;letter-spacing:-.065em;font-size:42px;line-height:.95}.subtitle{font-size:13px;margin-top:5px;font-weight:600;letter-spacing:.02em}.iconbtn,.raised{background:linear-gradient(145deg,#e6f6ed,#d2eadd);box-shadow:var(--raised);border-radius:15px}.iconbtn{display:grid;place-items:center;width:42px;height:42px;color:var(--green)}.icon{width:24px;height:24px;flex:none;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round}main{padding:13px 22px 115px}.row,.sectionhead{display:flex;align-items:center;justify-content:space-between;gap:10px}.intro{margin-bottom:19px}.intro h1{font-size:35px;letter-spacing:-.05em}.intro h1:after{content:'';display:block;width:34px;height:4px;background:var(--green);border-radius:5px;margin-top:5px}.place{padding:10px 13px;font-weight:700;display:flex;align-items:center;gap:5px}.place .icon{width:17px;height:17px}.search{display:flex;align-items:center;gap:10px;padding:0 15px;margin-bottom:17px;border-radius:25px;color:var(--green)}.search input{height:52px;min-width:0;width:100%;background:none;border:0;color:#102b22;outline-offset:-3px}.hero{position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:center;min-height:148px;padding:16px;background:radial-gradient(ellipse at top right,#429976,#0d6248 46%,#064130 85%);border-radius:20px;box-shadow:inset 1px 2px 3px #fff5,0 7px 14px #356c5770;color:white}.hero img{position:absolute;width:46%;right:0;bottom:10px;mix-blend-mode:normal;mask-image:linear-gradient(90deg,transparent,#000 20%);opacity:.94}.hero h2,.hero p{position:relative;z-index:1}.hero h2{font-size:clamp(22px,5vw,33px);line-height:1.05;letter-spacing:-.035em}.hero strong{color:#a7f49f}.hero p{font-size:12px;font-weight:700;margin-top:13px}.dots{display:flex;justify-content:center;gap:7px;margin:11px 0 19px}.dots i{width:7px;height:7px;border-radius:50%;background:#4b916f}.dots i:first-child{background:#064b36}.sectionhead{margin:24px 0 11px}.sectionhead h2{font-size:clamp(18px,4.4vw,24px);letter-spacing:-.035em}.link{background:transparent;padding:7px 0;font-weight:700;font-size:13px;color:var(--green);text-decoration:underline;text-underline-offset:3px}.specials{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}.tile{min-height:73px;display:grid;justify-items:center;align-content:center;gap:5px;font-weight:700;font-size:clamp(11px,2.7vw,15px);padding:5px 0;color:var(--green)}.tile .icon{width:28px;height:28px}.facility{display:grid;grid-template-columns:minmax(72px,27%) 1fr auto;align-items:center;width:100%;text-align:left;gap:12px;padding:9px;border-radius:19px;margin:0 0 12px}.facility figure{margin:0}.facility img{width:100%;height:72px;object-fit:cover;border-radius:13px;display:block}.facility h3{font-size:clamp(16px,4vw,22px);letter-spacing:-.02em}.facility p,.small{font-size:13px;color:var(--muted)}.tag{display:inline-block;background:#b9e2c8;padding:4px 7px;border-radius:12px;font-size:11px;font-weight:700;margin-top:5px}.chev{color:var(--green);width:17px}.nav{position:fixed;z-index:4;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,640px);display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:linear-gradient(130deg,#12674c,#043b2b 78%);border-radius:28px 28px 0 0;box-shadow:inset 0 2px 3px #ffffff65,0 -3px 16px #346b5440;padding:9px 10px max(10px,env(safe-area-inset-bottom))}.nav button{display:grid;justify-items:center;gap:6px;align-content:center;min-height:57px;background:transparent;color:white;font-size:clamp(11px,2.8vw,14px);font-weight:700;border-radius:18px}.nav button[aria-current=page]{background:linear-gradient(145deg,#c7f4d0,#96d9ae);box-shadow:inset 1px 2px 3px #ffffff90,1px 5px 10px #002c1d99;color:#073d2b}.panel{padding:17px;margin:13px 0}.pagehead{margin:12px 0 20px;font-size:31px;letter-spacing:-.04em}.primary{padding:13px 17px;border-radius:14px;background:linear-gradient(145deg,#14694d,#064432);color:#fff;font-weight:750;box-shadow:0 4px 12px #265b4a38;display:inline-block;text-decoration:none}.full{width:100%}.stack{display:grid;gap:13px}.field{display:grid;gap:6px;font-weight:700}.field input,.field select{width:100%;padding:12px;background:#edf9f1;color:#102b22;border:1px solid #92bfaa;border-radius:11px}.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.chip{padding:10px 13px;font-weight:700;border-radius:12px;background:#eff8f2}.chip[aria-pressed=true]{background:#14694d;color:white}.photo{width:100%;height:160px;object-fit:cover;border-radius:18px}.notice{background:#f1f8ed;border-radius:12px;padding:10px 12px;color:#36594b;font-size:13px}.err{color:#8b2417;font-weight:700}.numbers{display:grid;grid-template-columns:1fr 1fr;gap:14px;text-align:center}.number{font-size:44px;font-weight:900;color:#064b36;letter-spacing:-.05em}.stat{padding:13px;background:#c2e4d0;border-radius:13px}.subtle{color:#3f6556}.history{margin-top:14px}.crumb{margin:0 0 8px}.hide{display:none}@media(min-width:660px){.app{margin:20px auto;border-radius:29px}.nav{border-radius:26px;bottom:14px}.facility img{height:95px}}@media(max-width:360px){main{padding-left:14px;padding-right:14px}.facility{gap:8px}.hero p{font-size:11px}}
+
+/* Raised surfaces use a bright upper rim and a deeper green cast shadow. */
+:root{
+  --raised:inset 0 2px 2px #ffffffed,inset 0 -3px 4px #26684d29,
+    -3px -4px 9px #f1fff5bd,0 3px 4px #24554032,4px 10px 16px #25523f56;
+}
+.app{background:radial-gradient(ellipse at 49% 6%,#e8f7ee,#cfeadd 55%,#bcddce 100%)}
+.raised{background:linear-gradient(154deg,#f0fbf3 0%,#e1f4e9 42%,#c7e7d7 100%)}
+.search{background:linear-gradient(155deg,#f8fff9,#deefe5 55%,#cce9db)}
+.iconbtn{background:linear-gradient(145deg,#f4fff6,#c6e7d6);box-shadow:var(--raised)}
+.hero{
+  background:radial-gradient(ellipse at top right,#57a782,#10644a 49%,#043a2a 88%);
+  box-shadow:inset 0 2px 2px #b3f1cd8c,inset 0 -4px 6px #002d217d,
+    0 4px 6px #0a3d2a4a,4px 11px 18px #235b4368;
+}
+.hero h2{text-shadow:0 2px 4px #002b22a1}
+.tile .icon,.place .icon{filter:drop-shadow(0 2px 1px #1f634533)}
+.facility img{box-shadow:0 2px 4px #1c553940}
+.nav{
+  background:linear-gradient(140deg,#18775a,#074733 55%,#032e22);
+  box-shadow:inset 0 2px 3px #bdf4d594,inset 0 -4px 8px #00271bcc,
+    0 -3px 7px #25523f30,0 -8px 20px #25523f42;
+}
+.nav button[aria-current=page]{
+  background:linear-gradient(148deg,#e0fce0 0%,#b6edbe 46%,#86cda3 100%);
+  box-shadow:inset 0 2px 2px #ffffffe0,inset 0 -3px 5px #1c6e4359,
+    0 2px 3px #002316b0,2px 6px 10px #002316bf;
+}
+.primary{
+  background:linear-gradient(145deg,#20805e,#064432 85%);
+  box-shadow:inset 0 2px 2px #b4f3d05c,inset 0 -3px 5px #01291e72,
+    0 3px 4px #174a3742,0 7px 12px #174a374f;
+}
+.chip,.stat{box-shadow:inset 0 1px 2px #f5fff2d4,0 3px 7px #24554032}
+.chip[aria-pressed=true]{box-shadow:inset 0 2px 4px #003d2b75,0 2px 4px #2455403a}
+@media(prefers-reduced-motion:no-preference){
+  .tile,.facility,.place,.iconbtn,.primary,.nav button,.chip{transition:transform 150ms ease,filter 150ms ease}
+  @media(hover:hover){
+    .tile:hover,.facility:hover,.place:hover,.iconbtn:hover,.primary:hover,.nav button:hover,.chip:hover{
+      transform:translateY(-2px);filter:brightness(1.035)
+    }
+  }
+  .tile:active,.facility:active,.place:active,.iconbtn:active,.primary:active,.nav button:active,.chip:active{
+    transform:translateY(2px);filter:brightness(.96)
+  }
+}
+
+.banner-track {
+  position: relative;
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  padding-bottom: 8px;
+  margin-bottom: -8px;
+}
+.banner-track::-webkit-scrollbar { display: none; }
+.banner-slide { flex: 0 0 100%; display: grid; scroll-snap-align: start; }
+.banner-slide .sponsored { align-self: flex-start; margin-top: 6px; font-size: 11px; }
+.dots button {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 24px;
+  background: transparent;
+  border-radius: 8px;
+  padding: 0;
+}
+.dots button::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #6e9c89;
+}
+.dots button[aria-pressed="true"]::after { background: var(--green); }
+.faq { margin: 0; }
+.faq summary { cursor: pointer; font-weight: 700; }
+.faq p { margin-top: 8px; }
+
+.hero.hero-uploaded{min-height:0;padding:0;background:#dff1e8}.hero-uploaded img{display:block;position:static;width:100%;aspect-ratio:16/9;object-fit:contain;mask-image:none;opacity:1}.hero-uploaded .sponsored{position:absolute;right:10px;top:8px;margin:0;padding:4px 8px;border-radius:8px;background:#064b36;color:#fff}
+
+.provider-join-artwork{display:block;width:100%;aspect-ratio:16/9;object-fit:contain;background:#dff1e8;border-radius:12px}
+
+/* Keep the blur on the patient background layer. */
+.app:has(> #screen) { isolation: isolate; }
+.app:has(> #screen)::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: inherit;
+  filter: blur(5px);
+  clip-path: inset(0 round var(--patient-background-radius, 0px));
+}
+@media (min-width: 660px) {
+  .app:has(> #screen) { --patient-background-radius: 29px; }
+}
+
+.app:has(> #screen) {
+  --patient-ink: #151515;
+  --muted: var(--patient-ink);
+  color: var(--patient-ink);
+}
+.app:has(> #screen) :is(.brand, .subtitle, .iconbtn, .search, .search input, .link, .tile, .chev, .number, .notice, .subtle, .field input, .field select, .nav button[aria-current=page]) {
+  color: var(--patient-ink);
+}
+.app:has(> #screen) a { color: var(--patient-ink); }
+.app:has(> #screen) .hero a { color: inherit; }
+.app:has(> #screen) .search input::placeholder { color: var(--patient-ink); opacity: .8; }
+
+.patient-brand-emblem {
+  position: relative;
+  width: 44px;
+  aspect-ratio: 1;
+  flex: none;
+  overflow: hidden;
+  mix-blend-mode: multiply;
+}
+.patient-brand-emblem img {
+  position: absolute;
+  display: block;
+  width: 345%;
+  height: auto;
+  max-width: none;
+  left: -24%;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.app:has(> #screen) > .compact-home-header {
+  grid-template-columns: auto auto;
+  justify-content: space-between;
+  padding: 8px 22px 3px;
+}
+.compact-home-header .patient-brand-emblem { width: 38px; }
+.app:has(> .compact-home-header) > #screen { padding-top: 4px; }
+.app:has(> .compact-home-header) .intro { margin-bottom: 12px; }
+@media (max-width: 360px) {
+  .app:has(> #screen) > .compact-home-header { padding-inline: 14px; }
+}
+
+.app:has(> #screen) {
+  --raised: inset 0 2px 3px #ffffffd0, inset 0 -3px 5px #5a9b8126,
+    0 4px 6px #194c3636, 0 10px 18px #275b4547;
+}
+.app:has(> #screen) .hero {
+  box-shadow: inset 0 2px 3px #d9ffe48c, inset 0 -4px 7px #002d217d,
+    0 5px 8px #0a3d2a52, 0 12px 21px #235b436b;
+}
+.app:has(> #screen) .primary {
+  box-shadow: inset 0 2px 2px #b4f3d06d, inset 0 -3px 5px #01291e80,
+    0 4px 6px #174a3752, 0 10px 17px #174a375e;
+}
+.app:has(> #screen) :is(.chip, .stat) {
+  box-shadow: inset 0 2px 2px #f5fff2df, 0 4px 7px #24554036, 0 7px 12px #24554032;
+}
+.app:has(> #screen) .chip[aria-pressed=true] {
+  box-shadow: inset 0 2px 4px #003d2b75, 0 4px 8px #24554057;
+}
+.app:has(> #screen) .facility img {
+  box-shadow: 0 3px 6px #1c55394a, 0 5px 10px #1c55392e;
+}
+.app:has(> #screen) .nav {
+  box-shadow: inset 0 2px 3px #bdf4d594, inset 0 -4px 8px #00271bcc,
+    0 -4px 9px #25523f40, 0 -9px 22px #25523f50;
+}
+.app:has(> #screen) .nav button[aria-current=page] {
+  box-shadow: inset 0 2px 3px #ffffffe0, inset 0 -3px 5px #1c6e4359,
+    0 3px 5px #002316b0, 0 7px 12px #002316bf;
+}
+
+.facility:not(:has(> figure)){grid-template-columns:minmax(0,1fr) auto;padding:12px 14px}
+#screen .field textarea{width:100%;min-height:100px;font:inherit;padding:12px;border:1px solid #a9c8ba;border-radius:12px;background:#eff8f2;color:#151515}
+#screen [aria-label="Directory filters"]{flex-wrap:wrap}
+#screen [aria-label="Directory filters"] .field{min-width:115px;margin:0}
+
+/* Shared BANR palette and raised controls */
+:root {
+  --banr-ink:#14223c;
+  --banr-muted:#485975;
+  --banr-accent:#214bc0;
+  --banr-focus:#4169ec;
+  --banr-canvas:#d0daeb;
+  --banr-border:#a5b9db;
+  --banr-field:#f1f5fd;
+  --banr-tint:#e4edff;
+  --banr-background:radial-gradient(ellipse at 45% 10%,#f4f7fc,#dce6f5 78%);
+  --banr-surface:linear-gradient(145deg,#f7faff,#dfe8f6);
+  --banr-action:linear-gradient(145deg,#4169ec,#214bc0);
+  --banr-nav:linear-gradient(130deg,#375bc7,#233879);
+  --banr-selected:linear-gradient(145deg,#eaf2ff,#adc6ff);
+  --banr-raised:inset 0 2px 3px #fff,inset 0 -3px 5px #5d7fba24,0 4px 6px #314b7840,0 10px 18px #314b7830;
+  --banr-action-shadow:inset 0 2px 2px #dbe5ff7a,inset 0 -3px 5px #182c8059,0 4px 6px #314b7840,0 8px 15px #314b784a;
+}
+body {
+  --green:var(--banr-accent);
+  --muted:var(--banr-muted);
+  --raised:var(--banr-raised);
+  color:var(--banr-ink);
+  background:var(--banr-canvas);
+}
+.app,.app:has(> #screen),body:has(> .onboarding) {background:var(--banr-background)}
+.app:has(> #screen) {
+  --patient-ink:var(--banr-ink);
+  --muted:var(--banr-muted);
+  --raised:var(--banr-raised);
+}
+:is(.raised,.search,.chip,.iconbtn){background:var(--banr-surface)}
+:is(.primary,.chip[aria-pressed=true],.app:has(> #screen) .primary,.app:has(> #screen) .chip[aria-pressed=true]){
+  background:var(--banr-action);
+  box-shadow:var(--banr-action-shadow);
+}
+.app:has(> #screen) .hero{background:linear-gradient(135deg,#503fe0,#2c268e)}
+.app:has(> #screen) .hero strong{color:#d9ddff}
+.app:has(> #screen) .nav{background:var(--banr-nav)}
+.app:has(> #screen) .nav button[aria-current=page]{background:var(--banr-selected)}
+:is(.tag,.stat,.notice){background:var(--banr-tint)}
+:is(button,a,input,select,textarea):focus-visible{outline-color:var(--banr-focus)}
+.field :is(input:not([type="checkbox"]),select,textarea) {
+  color:var(--banr-ink);
+  background:var(--banr-field);
+  border-color:var(--banr-border);
+}
+:is(.admin-shell,.onboarding,.provider-page) button:not([class]){
+  min-height:40px;
+  padding:8px 12px;
+  border-radius:12px;
+  background:var(--banr-surface);
+  box-shadow:var(--banr-raised);
+}
+@media(prefers-reduced-motion:no-preference){
+  :is(.admin-shell,.onboarding,.provider-page) button:not([class]){transition:transform 150ms ease,filter 150ms ease}
+  @media(hover:hover){
+    :is(.admin-shell,.onboarding,.provider-page) button:not([class]):hover:not(:disabled){transform:translateY(-2px);filter:brightness(1.035)}
+  }
+  :is(.admin-shell,.onboarding,.provider-page) button:not([class]):active:not(:disabled){transform:translateY(2px);filter:brightness(.96)}
+}
+
+/* Patient header and location picker */
+.app:has(> #screen) .compact-home-header{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;padding-block:12px;text-align:left}
+.compact-home-header .patient-wordmark{display:flex;align-items:center;gap:4px;background:transparent;font-size:17px;font-weight:900;padding:0}
+.compact-home-header .place{min-width:0;padding-inline:8px;justify-self:start;max-width:100%}
+.compact-home-header .place span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.compact-home-header .search{grid-column:1/-1;grid-row:2;margin:0}
+.compact-home-header .search input{height:42px}
+.patient-header-actions{display:flex;align-items:center;gap:7px}
+.patient-header-actions .primary{padding:10px;font-size:12px;white-space:nowrap}
+.patient-header-actions .iconbtn{width:34px;height:34px}
+.patient-header-actions .icon{width:19px;height:19px}
+#location-dialog{border:0;color:var(--patient-ink);width:min(430px,calc(100% - 36px));max-height:85dvh;overflow:auto;padding:20px}
+#location-dialog::backdrop{background:#14223c66;backdrop-filter:blur(5px)}
+#location-dialog #location-status:empty,#location-dialog #location-results:empty{display:none}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(max-width:380px){.compact-home-header .patient-wordmark .patient-brand-emblem{width:23px}.compact-home-header .place .icon{width:13px}.patient-header-actions .primary{padding-inline:7px}}
+
+.app:has(> #screen) :is(.field input,.field select,.field textarea){background:var(--banr-field);border-color:var(--banr-border)}
+.app:has(> #screen) .patient-header-actions .primary{color:#fff}
+
+#results .facility-grid {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+  margin-bottom:14px;
+}
+#results .facility-grid > .facility {
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  justify-content:center;
+  aspect-ratio:1;
+  min-width:0;
+  margin:0;
+  padding:12px 27px 12px 12px;
+}
+#results .facility-grid > .facility:has(figure){justify-content:flex-start}
+#results .facility-grid .facility h3{font-size:clamp(14px,3.5vw,20px);overflow-wrap:anywhere}
+#results .facility-grid .facility p{font-size:12px;overflow-wrap:anywhere}
+#results .facility-grid .facility img{height:clamp(42px,12vw,90px)}
+#results .facility-grid .facility .chev{position:absolute;right:7px;bottom:10px}
+</style>
+  <style>
+    .provider-page .app{max-width:1440px}
+    .provider-page .top{display:block;text-align:left;padding:24px clamp(18px,4vw,48px) 12px}
+    .provider-page main{padding:16px clamp(18px,4vw,48px) 48px}
+    .provider-page .panel{min-width:0;margin:0}
+    .provider-page .raised{border-radius:18px;border:1px solid #f4f7ff;background:var(--banr-surface);box-shadow:var(--banr-raised)}
+    .provider-page .field :is(input,select){min-height:44px;min-width:0;background:var(--banr-field);box-shadow:inset 3px 3px 7px #314b7826,inset -3px -3px 7px #ffffffad}
+    .provider-page button{min-height:44px}
+    .provider-page .primary:active{transform:translateY(1px);box-shadow:inset 2px 3px 7px #182c8066}
+    .provider-page [hidden]{display:none!important}
+    .provider-page #provider-screen{display:grid;gap:16px;align-items:start}
+    .provider-page #provider-screen > .chips{flex-wrap:wrap}
+    @media(min-width:1000px){
+      .provider-page .app{zoom:.95;min-height:calc(100dvh / .95)}
+      .provider-page #provider-screen{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
+      .provider-page #provider-screen > :is(.chips,.pagehead,.chips + section){grid-column:1/-1}
+      .provider-page #provider-screen > .chips + section{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+      .provider-page #provider-screen:has([data-form="login"]) > .pagehead{grid-column:1}
+      .provider-page [data-form="login"]{grid-column:2}
+      .provider-page #provider-walkin{grid-column:2;grid-row:4/span 2}
+    }
+    @media(min-width:1000px){
+      .provider-page .app:has([data-action="settings"]){max-width:1600px}
+      .provider-page .app:has([data-action="settings"]) .top{padding-block:16px 6px}
+      .provider-page main:has([data-action="settings"]){padding:10px clamp(18px,3vw,36px) 28px}
+      .provider-page #provider-screen:has([data-action="settings"]){gap:12px}
+      .provider-page #provider-screen:has([data-action="settings"]) > .pagehead{margin:0;font-size:28px}
+      .provider-page #provider-screen > :is(.panel,#provider-queue){padding:16px}
+      .provider-page #provider-screen > :is(form,section) .field{margin:0}
+      .provider-page #provider-screen > :is(#provider-walkin,[data-form="facility"],[data-form="doctor"],[data-form="session"]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px}
+      .provider-page #provider-screen > :is(#provider-walkin,[data-form="facility"],[data-form="doctor"],[data-form="session"]) > :is(h2,button){grid-column:1/-1}
+      .provider-page #provider-screen > #provider-queue,.provider-page #provider-screen > #provider-late{grid-column:1}
+      .provider-page #provider-screen > #provider-queue{grid-row:4}
+      .provider-page #provider-screen > #provider-late{grid-row:5}
+      .provider-page #provider-screen:has([data-form="facility"]) > button[data-action="delete-doctor"]{justify-self:start;align-self:center}
+    }
+    @media(min-width:1200px){
+      .provider-page #provider-screen:has([data-form="facility"]){grid-template-columns:repeat(3,minmax(0,1fr))}
+    }
+    .provider-page .queue-actions,.provider-page .queue-advance{display:grid;gap:10px}
+    .provider-page .queue-advance{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .provider-page .queue-actions button{width:100%;min-height:54px}
+    .provider-page .queue-actions button:disabled{opacity:.55}
+    @media(max-width:600px){
+      .provider-page .app{width:100%;max-width:none;margin:0;border-radius:0;min-height:100dvh}
+      .provider-page .field :is(input,select){font-size:16px}
+    }
+  </style>
+</head>
+<body class="provider-page">
+  <div class="app">
+    <header class="top"><span></span><div><div class="brand">BANR</div><div class="subtitle">Provider Portal · DEMO ONLY</div></div></header>
+    <main id="provider">
+      <p role="alert" class="err" id="provider-error"></p>
+      <p role="status" id="provider-status"></p>
+      <p id="staff-notice" class="panel raised" hidden></p>
+      <div id="provider-screen"></div>
+    </main>
+  </div>
+  <script type="module">const staffNotice = document.querySelector("#staff-notice");
+const subtitle = document.querySelector(".subtitle");
+
+const screen = document.querySelector("#provider-screen");
+const error = document.querySelector("#provider-error");
+const notice = document.querySelector("#provider-status");
+
+// Local-only demo adapter. No Supabase, requests, authentication, or actual data.
+const providerDefaults={subtitle:"Provider Portal · DEMO ONLY",notice:"Practice mode • sample records only. Do not enter real patient information. Nothing is sent or saved to BANR."};
+const contentWithDefaults=(defaults,managed)=>({...defaults,...(managed||{})});
+const now=Date.now(), ident=()=>crypto.randomUUID();
+let demoFacility={id:"demo-mumbra",name:"BANR DEMO Mumbra Clinic",type:"Clinic",area:"Mumbra (sample)",address:"Demo address – not a real clinic",hours:"10 AM – 3 PM",contact:"",booking_enabled:true,accepts_online:true,advance_booking_days:0};
+let demoDoctors=[{id:"demo-doctor",facility_id:"demo-mumbra",name:"Demo Doctor",specialty:"General (sample)",fee:100,consultation_minutes:3,available_for_booking:true}];
+let demoSessions=[{id:"demo-opd",doctor_id:"demo-doctor",name:"Morning",starts_at:new Date(now-3600000).toISOString(),ends_at:new Date(now+8*3600000).toISOString(),status:"scheduled",capacity:10,booked_count:3,current_token:0}];
+let demoQueues=new Map([["demo-opd",{items:[{token:1,status:"waiting"},{token:2,status:"waiting"},{token:3,status:"waiting"}],current:0,last:3}]]);
+const good=data=>Promise.resolve({data,error:null}), bad=message=>Promise.resolve({data:null,error:{message}});
+const getSession=id=>demoSessions.find(s=>s.id===id);
+function snapshot(s){
+ const q=demoQueues.get(s.id), serving=q.items.some(i=>i.status==="serving");
+ return {...s,current_token:q.current,waiting:q.items.filter(i=>i.status==="waiting").length,serving,booked_count:q.items.length,advance_after:null};
+}
+function act(s,action,d={}){
+ const q=demoQueues.get(s.id), state=s.status;
+ const next=()=>{const i=q.items.find(x=>x.status==="waiting");if(i){i.status="serving";q.current=i.token}else q.current=0};
+ if(action==="start" && ["scheduled","late"].includes(state)){s.status="open";next()}
+ else if(action==="late" && ["scheduled","late"].includes(state)){s.status="late";s.revised_start_at=new Date(Date.now()+Number(d.delay_minutes)*60000).toISOString()}
+ else if(action==="pause"&&state==="open"){s.status="paused"}
+ else if(action==="resume"&&state==="paused"){s.status="open"}
+ else if(["next","no_show"].includes(action)&&state==="open"){const i=q.items.find(x=>x.status==="serving");if(i)i.status=action==="next"?"completed":"no_show";else if(action==="no_show")throw Error("No current token");next()}
+ else if(action==="walkin"&&state!=="closed"){if(q.items.length>=s.capacity)throw Error("Appointment limit reached.");const ahead=q.items.filter(i=>i.status==="waiting"||i.status==="serving").length;const i={token:++q.last,status:"waiting"};q.items.push(i);s.booked_count=q.items.length;return {...snapshot(s),walkin:{token:i.token,waiting_ahead:ahead,wait_minutes:ahead*3}}}
+ else if(action==="close"&&state!=="closed"){s.status="closed";q.items.forEach(i=>{if(["waiting","serving"].includes(i.status))i.status="cancelled"});q.current=0}
+ else throw Error("Action unavailable for this demo session.");
+ return snapshot(s)
+}
+const client={
+ auth:{getSession:()=>good({session:{user:{id:"demo-only"}}}),signOut:()=>good({}),signInWithPassword:()=>bad("This demo has no sign-in. Reload to reset.")},
+ from(table){let rows=table==="doctors"?demoDoctors:table==="opd_sessions"?demoSessions:[];const b={
+ select(){return b},eq(k,v){rows=rows.filter(r=>r[k]===v);return b},gt(k,v){rows=rows.filter(r=>r[k]>v);return b},order(k){rows=rows.slice().sort((a,b)=>String(a[k]).localeCompare(String(b[k])));return b},then(resolve,reject){return good(rows.map(r=>({...r}))).then(resolve,reject)}};return b},
+ rpc(name,p={}){
+  try{
+   if(name==="banr_app_content")return good(null);
+   if(name==="banr_provider_facilities")return good([{...demoFacility}]);
+   if(name==="banr_provider_queue"){const s=getSession(p.p_session);return s?good(snapshot(s)):bad("Demo session not found")}
+   if(name==="banr_provider_action"){const s=getSession(p.p_session);return s?good(act(s,p.p_action,p.p_data)):bad("Demo session not found")}
+   if(name==="banr_provider_booking_settings"){demoFacility.accepts_online=p.p_online;demoFacility.advance_booking_days=p.p_days;return good({})}
+   if(name==="banr_provider_delete_doctor"){if(demoSessions.some(s=>s.doctor_id===p.p_doctor))return bad("Doctor has a demo OPD session.");demoDoctors=demoDoctors.filter(d=>d.id!==p.p_doctor);return good({})}
+   if(name==="banr_provider_manage"){
+    const d=p.p_data;
+    if(p.p_action==="facility")Object.assign(demoFacility,{name:d.name,area:d.area,address:d.address,hours:d.hours,contact:d.contact});
+    else if(p.p_action==="doctor"){const row={name:d.name,specialty:d.specialty,fee:Number(d.fee),consultation_minutes:Number(d.consultation_minutes),available_for_booking:d.available_for_booking==="true"};let old=demoDoctors.find(r=>r.id===d.doctor_id);if(old)Object.assign(old,row);else demoDoctors.push({id:ident(),facility_id:demoFacility.id,...row})}
+    else if(p.p_action==="session"){if(Date.parse(d.ends_at)<=Date.parse(d.starts_at))return bad("End time must be later than start.");const row={doctor_id:d.doctor_id,name:d.name,starts_at:new Date(d.starts_at).toISOString(),ends_at:new Date(d.ends_at).toISOString(),capacity:Number(d.capacity)};let old=getSession(d.session_id);if(old)Object.assign(old,row);else {const id=ident();demoSessions.push({id,...row,status:"scheduled",booked_count:0,current_token:0});demoQueues.set(id,{items:[],last:0,current:0})}}
+    return good({});
+   }
+   return bad("Unavailable in isolated demo.");
+  }catch(e){return bad(e.message)}
+ }
+};
+
+let facilities = [];
+let doctors = [];
+let sessions = [];
+let facilityId = "";
+let doctorId = "";
+let sessionId = "";
+let tab = "opd";
+let busy = false;
+let polling = false;
+
+const labels = { scheduled: "Offline", late: "Doctor delayed", open: "Online", paused: "Paused", closed: "Closed" };
+const escape = value => String(value ?? "").replace(/[&<>"']/g, ch =>
+  ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch]);
+const field = (label, name, value = "", options = "") =>
+  `<label class="field">${label}<input name="${name}" value="${escape(value)}" ${options}></label>`;
+const button = (label, action, disabled = false) =>
+  `<button type="button" class="primary" data-action="${action}" ${disabled ? "disabled" : ""}>${label}</button>`;
+const option = (value, label, selected) =>
+  `<option value="${escape(value)}" ${value === selected ? "selected" : ""}>${escape(label)}</option>`;
+const sessionDate = new Intl.DateTimeFormat("en-IN", {
+  dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Kolkata",
+});
+const clinicDay = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", dateStyle: "short" });
+const localDateTime = value => value
+  ? new Date(Date.parse(value) + 330 * 60000).toISOString().slice(0, 16) : "";
+const ist = value => value ? value + ":00+05:30" : null;
+const sessionLabel = session =>
+  `${session.name} · ${sessionDate.format(new Date(session.starts_at))} · ${labels[session.status] ?? session.status}`;
+
+async function read(request) {
+  const { data, error: failure } = await request;
+  if (failure) throw failure;
+  return data;
+}
+
+async function run(work) {
+  if (busy) return;
+  busy = true;
+  error.textContent = "";
+  notice.textContent = "";
+  try {
+    await work();
+  } catch (failure) {
+    error.textContent = failure.message || "Could not complete this action. Try again.";
+  } finally {
+    busy = false;
+  }
+}
+
+function login() {
+  subtitle.textContent = providerDefaults.subtitle;
+  staffNotice.textContent = "";
+  staffNotice.hidden = true;
+  screen.innerHTML = '<h1 class="pagehead">Staff Sign In</h1><form class="panel raised stack" data-form="login">' +
+    field("Staff email", "email", "", 'type="email" autocomplete="username" required') +
+    field("Password", "password", "", 'type="password" autocomplete="current-password" required') +
+    '<button class="primary">Sign In</button></form><section class="panel raised stack"><h2>Register Your Facility</h2>'+
+    '<p>Enable online appointments, live token tracking and OPD management for your clinic or hospital.</p>'+
+    '<a href="../onboarding/">Register Your Facility</a></section>';
+}
+
+async function loadAccount() {
+  const managed = await read(client.rpc("banr_app_content", { p_key: "provider" })).catch(() => null);
+  const content = contentWithDefaults(providerDefaults, managed);
+  subtitle.textContent = content.subtitle;
+  staffNotice.textContent = content.notice;
+  staffNotice.hidden = !content.notice;
+  facilities = await read(client.rpc("banr_provider_facilities"));
+  if (!facilities.length) {
+    screen.innerHTML = '<h1 class="pagehead">Facility setup</h1><section class="panel raised stack"><p>Complete your application or check its verification status.</p><a class="primary" href="../onboarding/?resume=1">Open facility application</a></section>' +
+      button("Reset Demo", "reset-demo");
+    return;
+  }
+  if (!facilities.some(item => item.id === facilityId)) facilityId = facilities[0].id;
+  await loadDoctors();
+  render();
+}
+
+async function loadDoctors() {
+  doctors = await read(client.from("doctors").select("id,name,specialty,fee,consultation_minutes,available_for_booking")
+    .eq("facility_id", facilityId).order("name"));
+  if (!doctors.some(item => item.id === doctorId)) doctorId = doctors[0]?.id ?? "";
+  await loadSessions();
+}
+
+async function loadSessions() {
+  sessions = doctorId ? await read(client.from("opd_sessions").select("*").eq("doctor_id", doctorId)
+    .gt("ends_at", new Date(Date.now() - 86400000).toISOString()).order("starts_at")) : [];
+  if (!sessions.some(item => item.id === sessionId)) {
+    const now = new Date();
+    const today = sessions.filter(item => clinicDay.format(new Date(item.starts_at)) === clinicDay.format(now));
+    sessionId = (today.find(item => item.status === "open" || item.status === "paused") ??
+      today.find(item => item.status !== "closed" && Date.parse(item.ends_at) > now.getTime()) ??
+      today.at(-1) ?? sessions.find(item => Date.parse(item.starts_at) > now.getTime()))?.id ?? "";
+  }
+}
+
+const singleDoctor = () => doctors.length <= 1 &&
+  String(facilities.find(item => item.id === facilityId)?.type ?? "").toLowerCase() !== "hospital";
+
+function settings() {
+  const facility = facilities.find(item => item.id === facilityId);
+  const doctor = doctors.find(item => item.id === doctorId);
+  const session = sessions.find(item => item.id === sessionId);
+  const scheduleFields = (item = {}) =>
+    `<label class="field">OPD session<select name="name">${["Morning", "Evening"].map(value =>
+      option(value, value, item.name)).join("")}</select></label>` +
+    field("Starts (IST)", "starts_at", localDateTime(item.starts_at), 'type="datetime-local" required') +
+    field("Ends (IST)", "ends_at", localDateTime(item.ends_at), 'type="datetime-local" required') +
+    field("Appointment limit", "capacity", item.capacity ?? 18, 'type="number" min="1" required');
+  return '<h1 class="pagehead">Facility Settings</h1><form class="panel raised stack" data-form="facility"><h2>Facility Profile</h2>' +
+    field("Facility name", "name", facility.name, "required") + field("Locality", "area", facility.area, "required") +
+    field("Address", "address", facility.address, "required") + field("Opening hours", "hours", facility.hours, "required") +
+    field("Public contact", "contact", facility.contact) + '<button class="primary">Save Profile</button></form>' +
+    '<form class="panel raised stack" data-form="booking-settings"><h2>Appointment Settings</h2><p>'+
+    (facility.booking_enabled?"Appointment service active.":"Setup pending. Configure a doctor and OPD session, then BANR can activate the service.")+'</p>'+
+    '<label class="field">Online booking<select name="online">'+option("true","Accept online appointments",String(facility.accepts_online))+
+    option("false","Do not accept online appointments",String(facility.accepts_online))+'</select></label>'+
+    field("Advance booking days (0 for same day)", "days", facility.advance_booking_days ?? 7, 'type="number" min="0" max="90" required')+
+    '<button class="primary">Save Appointment Settings</button></form>' +
+    (singleDoctor() && doctor ? '' : '<form class="panel raised stack" data-form="doctor"><h2>Add Doctor</h2>' + doctorFields() +
+    '<button class="primary">Add Doctor</button></form>') +
+    (doctor ? '<form class="panel raised stack" data-form="doctor"><h2>Edit Selected Doctor</h2>' +
+      `<input type="hidden" name="doctor_id" value="${escape(doctor.id)}">` + doctorFields(doctor) +
+      '<button class="primary">Save Doctor</button></form>' + button("Delete Selected Doctor", "delete-doctor") +
+      '<form class="panel raised stack" data-form="session">' +
+      '<h2>Add OPD Session</h2>' + scheduleFields() + '<button class="primary">Add Session</button></form>' : '') +
+    (session && ["scheduled", "late"].includes(session.status) && !session.booked_count && Date.parse(session.starts_at) > Date.now()
+      ? '<form class="panel raised stack" data-form="session"><h2>Edit Selected OPD</h2>' +
+        `<input type="hidden" name="session_id" value="${escape(session.id)}">` + scheduleFields(session) +
+        '<button class="primary">Save Session</button></form>' : '') +
+    '<section class="panel raised stack"><h2>Facility QR</h2>' + facilityQr() + '</section>' + (doctorId?'<section class="panel raised stack"><h2>Doctor QR</h2>'+facilityQr("doctor")+'</section>':"");
+}
+
+function doctorFields(doctor = {}) {
+  return field("Doctor name", "name", doctor.name, "required") +
+    field("Specialty", "specialty", doctor.specialty, "required") +
+    field("Consultation fee (₹)", "fee", doctor.fee, 'type="number" min="0" required') +
+    field("Average consultation (minutes)", "consultation_minutes", doctor.consultation_minutes ?? 10,
+      'type="number" min="1" max="180" required') +
+    '<label class="field">Doctor appointment availability<select name="available_for_booking">'+
+    option("true","Available for online appointments",String(doctor.available_for_booking??true))+
+    option("false","Unavailable for online appointments",String(doctor.available_for_booking??true))+'</select></label>';
+}
+
+function facilityQr(kind = "facility") {
+  return '<div class="stack" data-qr="'+kind+'"><canvas aria-label="'+kind+' QR code"></canvas>' +
+    '<a data-patient-link>Open patient link</a><a data-download-qr download="banr-'+kind+'-qr.png" hidden>Download QR</a></div>';
+}
+
+function populateFacilityQr(panel) { if(panel) panel.textContent="QR and patient links are disabled in this local-only demo."; }
+
+function liveOpd() {
+  const facility=facilities.find(item=>item.id===facilityId);
+  if(!facility?.booking_enabled)return '<h1 class="pagehead">Live OPD</h1><p class="panel raised">Appointment service is inactive. Configure a doctor and an upcoming OPD session in Facility Settings.</p>';
+  if (!sessionId) return '<h1 class="pagehead">Today’s OPD</h1><p class="panel raised">Select or add a doctor and session in Facility Settings.</p>';
+  return '<h1 class="pagehead">Today’s OPD</h1><section class="panel raised stack" id="provider-queue" aria-live="polite">Loading queue…</section>' +
+    '<form class="panel raised stack" data-form="late" id="provider-late"><h2>Doctor Delay</h2>' +
+    `<label class="field">Delay from now<select name="delay_minutes" required><option value="">Choose minutes</option>${
+      [5, 10, 15, 20, 25, 30].map(minutes => option(String(minutes), `${minutes} min`)).join("")
+    }</select></label>` +
+    '<button class="primary">Update Start Time</button></form>' +
+    '<form class="panel raised stack" data-form="walkin" id="provider-walkin"><h2>Add Walk-in</h2>' +
+    field("Sample patient name", "name", "Demo Patient", "required maxlength=80") + field("Sample mobile number", "mobile", "0000000000", 'type="tel" required') +
+    '<label class="field">Sex<select name="sex" required><option value="">Select</option><option>Female</option><option>Male</option>' +
+    '<option>Intersex</option><option>Prefer not to say</option></select></label>' +
+    field("Age", "age", "", 'type="number" min="0" max="120" required') +
+    '<button class="primary">Add Walk-in</button>' +
+    '<details style="grid-column:1/-1"><summary>Patient tracking QR</summary>' + facilityQr("tracking") + '</details></form>';
+}
+
+let queue = null;
+let queueRevision = 0;
+function showQueue(next) {
+  const panel = screen.querySelector("#provider-queue");
+  if (!panel) return;
+  queue = next;
+  const started = next.status === "open";
+  const preStart = ["scheduled", "late"].includes(next.status);
+  const lock = Math.max(0, Math.ceil((Date.parse(next.advance_after ?? "") - Date.now()) / 1000)) || 0;
+  const actions = (preStart ? button("Go Online", "start") : "") +
+    (started ? '<div class="queue-advance">' +
+      button(lock ? `Next (${lock}s)` : "Next", "next", lock > 0 || (!next.serving && !next.waiting)) +
+      button("No Show", "no_show", lock > 0 || !next.serving) +
+      '</div>' + button("Pause", "pause") : "") +
+    (next.status === "paused" ? button("Resume", "resume") : "") +
+    (next.status === "closed" ? "" : button("Close OPD", "close"));
+  const html = `<h2>${escape(labels[next.status] ?? next.status)}</h2><div class="numbers">
+    <div class="stat"><p>Current token</p><div class="number">${next.serving ? next.current_token : "—"}</div></div>
+    <div class="stat"><p>Waiting</p><div class="number">${next.waiting}</div></div></div>
+    <p>${next.booked_count} of ${next.capacity} appointments booked</p>` +
+    (next.revised_start_at ? `<p>Revised start: ${sessionDate.format(new Date(next.revised_start_at))}</p>` : "") +
+    '<div class="queue-actions">' + actions + '</div>';
+  if (panel.innerHTML !== html) panel.innerHTML = html;
+  screen.querySelector("#provider-late").hidden = !preStart;
+  screen.querySelector("#provider-walkin").hidden = next.status === "closed";
+}
+
+async function refreshQueue() {
+  if (tab !== "opd" || !sessionId || polling) return;
+  const session = sessionId;
+  const revision = queueRevision;
+  polling = true;
+  try {
+    const next = await read(client.rpc("banr_provider_queue", { p_session: session }));
+    if (tab === "opd" && sessionId === session && queueRevision === revision) showQueue(next);
+  } finally {
+    polling = false;
+  }
+}
+
+function render() {
+  queueRevision++;
+  queue = null;
+  const facility=facilities.find(item=>item.id===facilityId);
+  const hospital=facility?.type==="Hospital";
+  screen.innerHTML = '<h1 class="pagehead">'+(hospital?"Hospital Dashboard":"Clinic Dashboard")+'</h1><p class="small">'+escape(facility?.name)+'</p><div class="chips">' + button(hospital?"Doctors & OPD Settings":"Clinic & OPD Settings", "settings") + button(hospital?"Doctor-wise Live OPD":"Live OPD", "opd") +
+    button("Reset Demo", "reset-demo") + '</div><section class="panel raised stack">' +
+    `<label class="field">Facility<select id="provider-facility">${facilities.map(item => option(item.id,item.name,facilityId)).join("")}</select></label>
+    ${singleDoctor() ? `<p class="doctor-name">${escape(doctors[0]?.name ?? "")}</p>` : `<label class="field">Doctor<select id="provider-doctor">${doctors.map(item => option(item.id,item.name,doctorId)).join("")}</select></label>`}
+    <label class="field">Session<select id="provider-session">${sessions.map(item => option(item.id,sessionLabel(item),sessionId)).join("")}</select></label></section>` +
+    (tab === "settings" ? settings() : liveOpd());
+  if (tab === "opd" && screen.querySelector("#provider-queue")) {
+    void refreshQueue().catch(failure => { error.textContent = failure.message; });
+  }
+  screen.querySelectorAll("[data-qr]").forEach(populateFacilityQr);
+}
+
+async function queueAction(action, data = {}) {
+  if (!queue || !sessionId) throw new Error("Wait for the selected queue to load.");
+  queueRevision++;
+  const next = await read(client.rpc("banr_provider_action", {
+    p_session: sessionId, p_action: action, p_expected_token: queue.current_token, p_data: data,
+  }));
+  showQueue(next);
+  if (next.walkin) {
+    notice.textContent = `Token #${next.walkin.token} · ${next.walkin.waiting_ahead} waiting ahead · ` + (next.walkin.wait_minutes == null
+      ? "Wait estimate unavailable" : `Estimated wait ${next.walkin.wait_minutes} min`);
+  }
+}
+
+screen.addEventListener("change", event => {
+  const { id, value } = event.target;
+  if (!["provider-facility", "provider-doctor", "provider-session"].includes(id)) return;
+  void run(async () => {
+    if (id === "provider-facility") {
+      facilityId = value;
+      doctorId = sessionId = "";
+      await loadDoctors();
+    } else if (id === "provider-doctor") {
+      doctorId = value;
+      sessionId = "";
+      await loadSessions();
+    } else {
+      sessionId = value;
+    }
+    render();
+  });
+});
+
+screen.addEventListener("click", event => {
+  const action = event.target.closest("[data-action]")?.dataset.action;
+  if (!action) return;
+  void run(async () => {
+    if (action === "reset-demo") { location.reload(); return; } else if (action === "signout") {
+      await read(client.auth.signOut({ scope: "local" }));
+      facilities = [];
+      facilityId = doctorId = sessionId = "";
+      tab = "opd";
+      login();
+    } else if (action === "settings" || action === "opd") {
+      tab = action;
+      await loadSessions();
+      render();
+    } else if (action === "delete-doctor") {
+      const doctor = doctors.find(item => item.id === doctorId);
+      if (!doctor || !confirm(`Delete ${doctor.name}? Doctors with OPD sessions cannot be deleted.`)) return;
+      await read(client.rpc("banr_provider_delete_doctor", { p_facility: facilityId, p_doctor: doctor.id }));
+      await loadAccount();
+      notice.textContent = "Doctor deleted.";
+    } else if (action === "close") {
+      if (!queue) return;
+      const pending = queue.waiting + Number(queue.serving);
+      if (!confirm(pending ? `Close OPD and cancel ${pending} pending appointment(s)?` : "Close this OPD session?")) return;
+      await queueAction(action, { pending_count: pending });
+    } else {
+      await queueAction(action);
+    }
+  });
+});
+
+screen.addEventListener("submit", event => {
+  const form = event.target;
+  event.preventDefault();
+  void run(async () => {
+    const type = form.dataset.form;
+    const data = Object.fromEntries(new FormData(form));
+    if (type === "login") {
+      await read(client.auth.signInWithPassword({ email: data.email.trim(), password: data.password }));
+      await loadAccount();
+    } else if (type === "booking-settings") {
+      await read(client.rpc("banr_provider_booking_settings", { p_facility: facilityId, p_online: data.online === "true", p_days: Number(data.days) }));
+      await loadAccount();
+      notice.textContent = "Appointment settings saved.";
+    } else if (type === "walkin" || type === "late") {
+      await queueAction(type, data);
+      form.reset();
+    } else {
+      if (type === "session") {
+        data.doctor_id = doctorId;
+        data.starts_at = ist(data.starts_at);
+        data.ends_at = ist(data.ends_at);
+      }
+      await read(client.rpc("banr_provider_manage", { p_facility: facilityId, p_action: type, p_data: data }));
+      await loadAccount();
+      notice.textContent = "Saved.";
+    }
+  });
+});
+
+if (!client) {
+  error.textContent = "Connect BANR’s Supabase project to use the provider portal.";
+} else {
+  void run(async () => {
+    const { session } = await read(client.auth.getSession());
+    if (session) await loadAccount();
+    else login();
+  });
+  setInterval(() => {
+    if (!busy && tab === "opd" && queue?.advance_after && screen.querySelector("[data-action=next]")) showQueue(queue);
+  }, 250);
+  setInterval(() => {
+    if (!busy && tab === "opd" && sessionId && screen.querySelector("#provider-queue")) void refreshQueue().catch(() => {
+      error.textContent = "Could not refresh the queue. Showing the last update.";
+    });
+  }, 5000);
+}
+</script>
+</body>
+</html>
