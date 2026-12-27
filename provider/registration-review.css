@@ -1,0 +1,21 @@
+/* For the separate registration candidate only. */
+.onboarding{--banr-action:var(--clay);--banr-border:var(--line);--banr-action-shadow:none;max-width:840px}
+body:has(.onboarding){margin:0}
+.onboarding *{box-sizing:border-box;min-width:0;overflow-wrap:anywhere}
+.onboarding :is(h1,h2,h3){font-family:Grotesk;letter-spacing:-.04em;margin:0}
+.onboarding h1{font-size:clamp(26px,4vw,36px);color:var(--clay)}
+.onboarding p{color:var(--quiet);margin:0}
+.onboarding a{color:var(--blue)}
+.onboarding :is(.stack,.panel){display:grid;gap:16px}
+.onboarding .panel{background:white;border:1px solid #e9dfdb;border-radius:16px;padding:clamp(16px,4vw,32px)}
+.onboarding .field{display:grid;gap:6px;color:var(--quiet);font:600 14px Instrument}
+.onboarding :is(input:not([type=checkbox]),textarea,select){width:100%;font:16px Instrument;color:var(--ink);background:white;border:1px solid var(--line);padding:11px;border-radius:12px;min-height:46px}
+.onboarding button{cursor:pointer;font:600 15px Instrument;color:var(--clay);background:var(--warm);border:1px solid var(--line);padding:10px 16px;min-height:46px;border-radius:40px}
+.onboarding button.primary{background:var(--clay);color:white}
+.onboarding button:hover{background:#9a3412;color:white}
+.onboarding :focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.onboarding :is(article,fieldset){background:var(--stone)}
+.onboarding [role]:not(:empty):is([role=alert],[role=status]){background:#fff0d6;padding:12px;border-radius:12px;margin-block:8px}
+.onboarding [role=alert]:not(:empty){color:#93000a}
+.onboarding summary{cursor:pointer;color:var(--clay)}
+.onboarding [hidden]{display:none!important}
