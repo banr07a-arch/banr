@@ -214,6 +214,15 @@ async function run(actionFn) {
   err.textContent = status.textContent = "";
   try { await actionFn(); }
   catch (failure) {
+    if (failure.code === "PGRST202") {
+      clearAutoRefresh();
+      const selected = section();
+      const hint = selected === "opd" ? ' Clinic staff can use Live OPD in the <a href="../provider/">Provider portal</a>.' : "";
+      screen.innerHTML = panel('<p class="admin-notice-warn" role="status">This management page is unavailable on the connected server.' + hint + '</p><a href="./">Back to dashboard</a>');
+      signOut.hidden = false;
+      showAdminSection(selected);
+      return;
+    }
     err.textContent = failure.message || "Operation could not be completed.";
     if (failure.code === "42501") {
       clearAutoRefresh();

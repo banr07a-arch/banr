@@ -212,7 +212,7 @@ function overview(settings, analytics) {
   ];
 
   return '<div data-admin-overview class="stack">' +
-    (analytics ? '' : '<p class="admin-notice-warn">Extended analytics &amp; operations RPCs are not active yet on the connected Supabase project. Apply <code>supabase/super-admin-platform-v2.sql</code> to enable full metrics, suspension controls, and operations modules.</p>') +
+    (analytics ? '' : '<p class="admin-notice-warn">Extended statistics are unavailable. Doctor, patient, appointment, OPD and settings pages may also be unavailable. You can still manage app content and staff access here.</p>') +
     '<div class="admin-summary-grid" aria-label="Dashboard summary">' +
     metrics.map(([label, value, sub, href]) =>
       `<a class="panel raised admin-metric" href="${href}"><span>${escape(label)}</span><strong>${escape(value)}</strong><small>${escape(sub)}</small></a>`

@@ -234,7 +234,8 @@ async function draw() {
       '<div class="actions">' + (query.offset ? action("Previous", "previous", "") : "") +
       (result.requests.length === 100 ? action("Next", "next", "") : "") + '</div>';
   }
-  screen.innerHTML = body;
+  const basic = !v2Available && ["directory", "audit", "support", "plans"].includes(selected);
+  screen.innerHTML = (basic ? '<p class="admin-notice-warn" role="status">Showing the basic view. Some records and controls may be unavailable.</p>' : "") + body;
   signOut.hidden = false;
   showAdminSection(selected);
 }
@@ -275,6 +276,12 @@ async function run(actionFn) {
   err.textContent = status.textContent = "";
   try { await actionFn(); }
   catch (failure) {
+    if (failure.code === "PGRST202") {
+      screen.innerHTML = panel('<p class="admin-notice-warn" role="status">This page needs a service that is unavailable on the connected server.</p><a href="./">Back to dashboard</a>');
+      signOut.hidden = false;
+      showAdminSection(section());
+      return;
+    }
     err.textContent = failure.message || "Action could not be completed.";
     if (failure.code === "42501") {
       hideAdminNavigation();
